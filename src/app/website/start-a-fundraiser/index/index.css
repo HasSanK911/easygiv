@@ -1,0 +1,8 @@
+:host ::ng-deep .ul-fundraiser-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 1rem;
+}

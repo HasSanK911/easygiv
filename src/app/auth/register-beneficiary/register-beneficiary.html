@@ -1,0 +1,151 @@
+<h1>Beneficiary sign up</h1>
+<p class="lead">Complete the steps below to register and submit your account for review.</p>
+
+<div style="display: flex; align-items: center; gap: 4px; margin-bottom: 22px; font-size: 0.78rem;">
+  @for (s of [1,2,3,4]; track s) {
+    <div style="display: flex; align-items: center; flex: 1;">
+      <div [style.background]="activeStep() >= s ? '#f47b29' : '#e5e7eb'"
+           [style.color]="activeStep() >= s ? '#fff' : '#6b7280'"
+           style="width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; font-weight: 700; flex: none;">
+        {{ s }}
+      </div>
+      @if (s < 4) {
+        <div [style.background]="activeStep() > s ? '#f47b29' : '#e5e7eb'" style="height: 2px; flex: 1; margin: 0 4px;"></div>
+      }
+    </div>
+  }
+</div>
+
+@if (error()) {
+  <div style="margin-bottom: 14px;">
+    <p-message severity="error" [text]="error()!" styleClass="full-width"></p-message>
+  </div>
+}
+
+<!-- STEP 1 -->
+@if (activeStep() === 1) {
+  <form [formGroup]="step1">
+    <div class="form-group">
+      <label>Full name (as on CNIC)</label>
+      <input pInputText formControlName="fullName" class="full-width" placeholder="Aisha Khan" />
+    </div>
+    <div class="form-group">
+      <label>Phone number</label>
+      <input pInputText formControlName="phone" class="full-width" placeholder="+923001234567" />
+    </div>
+    <div class="form-group">
+      <label>Address</label>
+      <textarea pTextarea formControlName="address" rows="3" class="full-width" placeholder="Full residential address"></textarea>
+    </div>
+    <div class="form-group">
+      <label>City</label>
+      <input pInputText formControlName="city" class="full-width" placeholder="Lahore" />
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 12px;">
+      <a routerLink="/auth/login"><p-button label="Back to login" severity="secondary" [outlined]="true"></p-button></a>
+      <p-button label="Continue" icon="pi pi-arrow-right" iconPos="right" (onClick)="next()" styleClass="p-button-primary ms-auto"></p-button>
+    </div>
+  </form>
+}
+
+<!-- STEP 2 -->
+@if (activeStep() === 2) {
+  <form [formGroup]="step2">
+    <div class="form-group">
+      <label>CNIC number (13 digits, no dashes)</label>
+      <input pInputText formControlName="cnicNumber" class="full-width" maxlength="13" placeholder="3520112345678" />
+    </div>
+
+    <div class="form-group">
+      <label>CNIC photo - Front</label>
+      <p-fileupload mode="basic" chooseLabel="Upload front" accept="image/*" [auto]="true" [customUpload]="true" (onSelect)="onCnicFront($event)" styleClass="full-width"></p-fileupload>
+      @if (cnicFront) { <small class="text-success">{{ cnicFront.name }}</small> }
+    </div>
+
+    <div class="form-group">
+      <label>CNIC photo - Back</label>
+      <p-fileupload mode="basic" chooseLabel="Upload back" accept="image/*" [auto]="true" [customUpload]="true" (onSelect)="onCnicBack($event)" styleClass="full-width"></p-fileupload>
+      @if (cnicBack) { <small class="text-success">{{ cnicBack.name }}</small> }
+    </div>
+
+    <div class="form-group">
+      <label>Profile photo (optional)</label>
+      <p-fileupload mode="basic" chooseLabel="Upload photo" accept="image/*" [auto]="true" [customUpload]="true" (onSelect)="onProfilePhoto($event)" styleClass="full-width"></p-fileupload>
+      @if (profilePhoto) { <small class="text-success">{{ profilePhoto.name }}</small> }
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" (onClick)="prev()"></p-button>
+      <p-button label="Continue" icon="pi pi-arrow-right" iconPos="right" (onClick)="next()" styleClass="p-button-primary ms-auto"></p-button>
+    </div>
+  </form>
+}
+
+<!-- STEP 3 -->
+@if (activeStep() === 3) {
+  <form [formGroup]="step3">
+    <div class="form-group">
+      <label>Family size</label>
+      <p-inputnumber formControlName="familySize" [min]="1" [max]="30" styleClass="full-width" inputStyleClass="full-width"></p-inputnumber>
+    </div>
+
+    <div class="form-group">
+      <label>Family circumstances</label>
+      <textarea pTextarea formControlName="familyCircumstances" rows="5" class="full-width" placeholder="Describe your situation, why you need help (50–2000 characters)"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>EasyPaisa number (optional)</label>
+      <input pInputText formControlName="easypaisaNumber" class="full-width" placeholder="03001234567" />
+    </div>
+
+    <div class="form-group">
+      <label>JazzCash number (optional)</label>
+      <input pInputText formControlName="jazzcashNumber" class="full-width" placeholder="03001234567" />
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" (onClick)="prev()"></p-button>
+      <p-button label="Continue" icon="pi pi-arrow-right" iconPos="right" (onClick)="next()" styleClass="p-button-primary ms-auto"></p-button>
+    </div>
+  </form>
+}
+
+<!-- STEP 4 -->
+@if (activeStep() === 4) {
+  <form [formGroup]="step4" (ngSubmit)="submit()">
+    <div class="form-group">
+      <label>Password</label>
+      <p-password formControlName="password" [toggleMask]="true" styleClass="full-width" inputStyleClass="full-width" placeholder="Min 8 characters"></p-password>
+    </div>
+    <div class="form-group">
+      <label>Confirm password</label>
+      <p-password formControlName="passwordConfirmation" [feedback]="false" [toggleMask]="true" styleClass="full-width" inputStyleClass="full-width" placeholder="Re-enter password"></p-password>
+    </div>
+
+    <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #f9fafb; border-radius: 10px;">
+      <div>
+        <div style="font-weight: 600;">Anonymous mode</div>
+        <div class="muted" style="font-size: 0.82rem;">Hide your name and photo on public requests.</div>
+      </div>
+      <p-toggleswitch formControlName="anonymousMode"></p-toggleswitch>
+    </div>
+
+    <div class="form-group">
+      <p-checkbox formControlName="termsAccepted" [binary]="true" inputId="terms"></p-checkbox>
+      <label for="terms" style="display: inline; margin-left: 6px; font-weight: normal;">
+        I confirm the information above is accurate and I accept the Terms of Service.
+      </label>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" (onClick)="prev()"></p-button>
+      <p-button type="submit" label="Submit for review" [loading]="loading()" styleClass="p-button-primary ms-auto"></p-button>
+    </div>
+  </form>
+}
+
+<div class="alt-action">
+  Need to switch role? <a routerLink="/auth/register">Choose different role</a>
+</div>

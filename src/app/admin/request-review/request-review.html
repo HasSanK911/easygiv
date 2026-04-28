@@ -1,0 +1,100 @@
+<div class="page-header">
+  <div>
+    <h1>Donation request reviews</h1>
+    <div class="crumbs">{{ filtered().length }} requests</div>
+  </div>
+</div>
+
+<div class="eg-card" style="margin-bottom: 18px;">
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; align-items: center;">
+    <p-select [(ngModel)]="filterCategory" [options]="[{label:'All categories',value:null},{label:'Medical',value:2},{label:'Education',value:3},{label:'Groceries',value:1},{label:'Welfare',value:4},{label:'Misc',value:5}]" optionLabel="label" optionValue="value" placeholder="Category" styleClass="w-full"></p-select>
+    <p-select [(ngModel)]="filterUrgency" [options]="[{label:'All urgencies',value:null},{label:'Urgent',value:'urgent'},{label:'Regular',value:'regular'}]" optionLabel="label" optionValue="value" placeholder="Urgency" styleClass="w-full"></p-select>
+    <p-checkbox [(ngModel)]="zakatOnly" [binary]="true" label="Zakat-eligible only" inputId="zakatOnly2"></p-checkbox>
+  </div>
+</div>
+
+<div class="eg-card">
+  <p-table [value]="filtered()" [rows]="10" [paginator]="true" responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Title</th>
+        <th>Beneficiary</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Urgency</th>
+        <th>Zakat</th>
+        <th>Status</th>
+        <th>Submitted</th>
+        <th></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-r>
+      <tr>
+        <td><strong>{{ r.title }}</strong></td>
+        <td>{{ r.beneficiaryName }}</td>
+        <td>{{ r.category?.name }}</td>
+        <td>{{ r.amountRequested | pkr }}</td>
+        <td><app-status-badge [status]="r.urgency"></app-status-badge></td>
+        <td>{{ r.isZakatEligible ? 'Yes' : 'No' }}</td>
+        <td><app-status-badge [status]="r.status"></app-status-badge></td>
+        <td>{{ r.createdAt | date: 'mediumDate' }}</td>
+        <td><p-button label="Review" icon="pi pi-eye" size="small" styleClass="p-button-primary" (onClick)="open(r)"></p-button></td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage"><tr><td colspan="9" style="text-align:center;padding:30px;" class="muted">No requests.</td></tr></ng-template>
+  </p-table>
+</div>
+
+<p-dialog header="Review request" [(visible)]="showDialog" [modal]="true" [style]="{ width: '760px' }" [draggable]="false">
+  @if (selected(); as r) {
+    <h3 style="margin: 0 0 6px;">{{ r.title }}</h3>
+    <div class="muted" style="margin-bottom: 16px;">From {{ r.beneficiaryName }} · {{ r.category?.name }} · {{ r.city }}</div>
+
+    <div style="background: #f9fafb; padding: 14px; border-radius: 10px; margin-bottom: 16px;">{{ r.description }}</div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px;">
+      <div><div class="muted" style="font-size:0.78rem;">Amount</div><strong>{{ r.amountRequested | pkr }}</strong></div>
+      <div><div class="muted" style="font-size:0.78rem;">Urgency</div><app-status-badge [status]="r.urgency"></app-status-badge></div>
+      <div><div class="muted" style="font-size:0.78rem;">Disbursement</div><strong style="text-transform:capitalize;">{{ r.disbursementMethod }}</strong></div>
+    </div>
+
+    <div style="margin-bottom: 14px;">
+      <label style="display:block; font-weight:600; margin-bottom: 8px;">Decision</label>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <label style="display:flex; align-items:center; gap: 6px; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer;"><p-radiobutton name="rdec" value="approve" [(ngModel)]="decision"></p-radiobutton> Approve</label>
+        <label style="display:flex; align-items:center; gap: 6px; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer;"><p-radiobutton name="rdec" value="reject" [(ngModel)]="decision"></p-radiobutton> Reject</label>
+        <label style="display:flex; align-items:center; gap: 6px; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer;"><p-radiobutton name="rdec" value="request_info" [(ngModel)]="decision"></p-radiobutton> Request info</label>
+        <label style="display:flex; align-items:center; gap: 6px; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer;"><p-radiobutton name="rdec" value="escalate" [(ngModel)]="decision"></p-radiobutton> Escalate to Super Admin</label>
+      </div>
+    </div>
+
+    @if (decision === 'reject') {
+      <div style="margin-bottom: 14px;">
+        <label style="display:block; font-weight:600; margin-bottom: 6px;">Rejection reason (sent to beneficiary)</label>
+        <textarea pTextarea [(ngModel)]="rejectionReason" rows="3" maxlength="500" style="width: 100%;"></textarea>
+      </div>
+    }
+
+    @if (decision === 'request_info') {
+      <div style="margin-bottom: 14px;">
+        <label style="display:block; font-weight:600; margin-bottom: 6px;">Message to beneficiary</label>
+        <textarea pTextarea [(ngModel)]="requestMoreInfoText" rows="3" maxlength="500" style="width: 100%;"></textarea>
+      </div>
+    }
+
+    <div style="margin-bottom: 14px;">
+      <p-checkbox [(ngModel)]="isZakatConfirmed" [binary]="true" inputId="zakatConfirm"></p-checkbox>
+      <label for="zakatConfirm" style="margin-left: 8px;">Confirm Zakat eligibility (Ulma-verified)</label>
+    </div>
+
+    <div style="margin-bottom: 14px;">
+      <label style="display:block; font-weight:600; margin-bottom: 6px;">Internal notes (admin only)</label>
+      <textarea pTextarea [(ngModel)]="internalNotes" rows="2" maxlength="1000" style="width: 100%;"></textarea>
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showDialog.set(false)"></p-button>
+    <p-button label="Submit decision" icon="pi pi-check" styleClass="p-button-primary" (onClick)="submit()"></p-button>
+  </ng-template>
+</p-dialog>

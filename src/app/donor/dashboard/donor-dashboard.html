@@ -1,0 +1,77 @@
+<div class="page-header">
+  <div>
+    <h1>Welcome back, {{ auth.user()?.name }}</h1>
+    <div class="crumbs">Here's what your generosity has done so far.</div>
+  </div>
+  <a routerLink="/donor/browse"><p-button label="Browse Requests" icon="pi pi-search" styleClass="p-button-primary"></p-button></a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="icon"><i class="pi pi-heart-fill"></i></div>
+    <div>
+      <div class="label">Total donated</div>
+      <div class="value">{{ totalDonated() | pkr }}</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon success"><i class="pi pi-check-circle"></i></div>
+    <div>
+      <div class="label">Requests supported</div>
+      <div class="value">{{ totalRequests() }}</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon info"><i class="pi pi-replay"></i></div>
+    <div>
+      <div class="label">Active recurring</div>
+      <div class="value">{{ recurringCount() }}</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon warn"><i class="pi pi-bell"></i></div>
+    <div>
+      <div class="label">Followed categories</div>
+      <div class="value">3</div>
+    </div>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 18px;">
+  <div class="eg-card">
+    <div class="flex-between" style="margin-bottom: 14px;">
+      <h3 style="margin: 0;">Recent donations</h3>
+      <a routerLink="/donor/donations"><p-button label="View all" severity="secondary" [text]="true"></p-button></a>
+    </div>
+    <p-table [value]="donations()" [rows]="5" [paginator]="false" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Request</th>
+          <th>Amount</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-d>
+        <tr>
+          <td>{{ d.requestTitle }}</td>
+          <td>{{ d.amount | pkr }}</td>
+          <td><span class="muted" style="text-transform: capitalize;">{{ d.paymentMethod }}</span></td>
+          <td><app-status-badge [status]="d.status"></app-status-badge></td>
+          <td>{{ d.createdAt | date: 'mediumDate' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="5" style="text-align: center; padding: 30px;" class="muted">No donations yet.</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="eg-card">
+    <h3>Donations by category</h3>
+    @if (chartData) {
+      <p-chart type="doughnut" [data]="chartData" [options]="chartOptions"></p-chart>
+    }
+  </div>
+</div>

@@ -1,0 +1,91 @@
+
+<main>
+    <section class="ul-breadcrumb ul-section-spacing">
+        <div class="ul-container">
+            <h2 class="ul-breadcrumb-title">Start A Fundraiser</h2>
+            <ul class="ul-breadcrumb-nav">
+                <li><a href="index-2.html">Home</a></li>
+                <li><span class="separator"><i class="flaticon-right"></i></span></li>
+                <li>Start A Fundraiser</li>
+            </ul>
+        </div>
+    </section>
+    <section class="container my-4 ">
+    <div class="card border-0 flex justify-center">
+        <p-stepper
+            [value]="stepperValue()"
+            (valueChange)="onStepperValueChange($event)"
+            class="basis-[50rem]"
+        >
+            <p-step-list>
+                <p-step [value]="1">Raising Funds For</p-step>
+                <p-step [value]="2">Bank Location</p-step>
+                <p-step [value]="3">Goal Amount</p-step>
+                <p-step [value]="4">Featured Image</p-step>
+                <p-step [value]="5">Your Story</p-step>
+                <p-step [value]="6">Personal Information</p-step>
+                <p-step [value]="7">Terms & Conditions</p-step>
+            </p-step-list>
+            <p-step-panels>
+                <p-step-panel [value]="1">
+                    <ng-template #content let-activateCallback="activateCallback" let-value="value">
+                        <app-raising-funds-for></app-raising-funds-for>
+                        <div class="ul-fundraiser-step-actions">
+                            <p-button label="Previous" [disabled]="value === 1" severity="secondary" (onClick)="activateCallback(value - 1)" />
+                            <p-button label="Next" [disabled]="value === 7" (onClick)="activateCallback(value + 1)" severity="primary" />
+                        </div>
+                    </ng-template>
+                </p-step-panel>
+                <p-step-panel [value]="2">
+                    <ng-template #content let-activateCallback="activateCallback" let-value="value">
+                        <div class="ul-fundraiser-step-actions">
+                            <p-button label="Previous" [disabled]="value === 1" severity="secondary" (onClick)="activateCallback(value - 1)" />
+                            <p-button label="Next" [disabled]="value === 7" (onClick)="activateCallback(value + 1)" severity="primary" />
+                        </div>
+                    </ng-template>
+                </p-step-panel>
+                <p-step-panel [value]="3">
+                    <ng-template #content let-activateCallback="activateCallback" let-value="value">
+                        <div class="ul-fundraiser-step-actions">
+                            <p-button label="Previous" [disabled]="value === 1" severity="secondary" (onClick)="activateCallback(value - 1)" />
+                            <p-button label="Next" [disabled]="value === 7" (onClick)="activateCallback(value + 1)" severity="primary" />
+                        </div>
+                    </ng-template>
+                </p-step-panel>
+                <p-step-panel [value]="4">
+                    <ng-template #content let-activateCallback="activateCallback" let-value="value">
+                        <div class="ul-fundraiser-step-actions">
+                            <p-button label="Previous" [disabled]="value === 1" severity="secondary" (onClick)="activateCallback(value - 1)" />
+                            <p-button label="Next" [disabled]="value === 7" (onClick)="activateCallback(value + 1)" severity="primary" />
+                        </div>
+                    </ng-template>
+                </p-step-panel>
+                <p-step-panel [value]="5">
+                    <ng-template #content let-activateCallback="activateCallback" let-value="value">
+                        <div class="ul-fundraiser-step-actions">
+                            <p-button label="Previous" [disabled]="value === 1" severity="secondary" (onClick)="activateCallback(value - 1)" />
+                            <p-button label="Next" [disabled]="value === 7" (onClick)="activateCallback(value + 1)" severity="primary" />
+                        </div>
+                    </ng-template>
+                </p-step-panel>
+                <p-step-panel [value]="6">
+                    <ng-template #content let-activateCallback="activateCallback" let-value="value">
+                        <div class="ul-fundraiser-step-actions">
+                            <p-button label="Previous" [disabled]="value === 1" severity="secondary" (onClick)="activateCallback(value - 1)" />
+                            <p-button label="Next" [disabled]="value === 7" (onClick)="activateCallback(value + 1)" severity="primary" />
+                        </div>
+                    </ng-template>
+                </p-step-panel>
+                <p-step-panel [value]="7">
+                    <ng-template #content let-activateCallback="activateCallback" let-value="value">
+                        <div class="ul-fundraiser-step-actions">
+                            <p-button label="Previous" [disabled]="value === 1" severity="secondary" (onClick)="activateCallback(value - 1)" />
+                            <p-button label="Next" [disabled]="value === 7" (onClick)="activateCallback(value + 1)" severity="primary"        />
+                        </div>
+                    </ng-template>
+                </p-step-panel>
+            </p-step-panels>
+        </p-stepper>
+    </div>
+    </section>
+</main>

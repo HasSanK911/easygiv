@@ -1,0 +1,130 @@
+<div class="page-header">
+  <div>
+    <h1>Beneficiary approvals</h1>
+    <div class="crumbs">{{ beneficiaries().length }} beneficiaries</div>
+  </div>
+</div>
+
+<div class="eg-card">
+  <p-table [value]="beneficiaries()" [rows]="10" [paginator]="true" responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>CNIC</th>
+        <th>City</th>
+        <th>Family</th>
+        <th>Submitted</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-b>
+      <tr>
+        <td>{{ b.fullName }}</td>
+        <td>{{ b.phone }}</td>
+        <td>{{ b.cnicNumber }}</td>
+        <td>{{ b.city }}</td>
+        <td>{{ b.familySize }}</td>
+        <td>{{ b.createdAt | date: 'mediumDate' }}</td>
+        <td><app-status-badge [status]="b.status || 'pending'"></app-status-badge></td>
+        <td>
+          <p-button label="Review" icon="pi pi-eye" size="small" styleClass="p-button-primary" (onClick)="open(b)"></p-button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage"><tr><td colspan="8" style="text-align:center;padding:30px;" class="muted">No beneficiaries to review.</td></tr></ng-template>
+  </p-table>
+</div>
+
+<p-dialog header="Beneficiary review" [(visible)]="showDialog" [modal]="true" [style]="{ width: '780px' }" [draggable]="false">
+  @if (selected(); as b) {
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
+      <div>
+        <div class="muted" style="font-size: 0.78rem;">Full name</div>
+        <div style="font-weight: 600;">{{ b.fullName }}</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size: 0.78rem;">Phone</div>
+        <div style="font-weight: 600;">{{ b.phone }}</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size: 0.78rem;">CNIC number</div>
+        <div style="font-weight: 600;">{{ b.cnicNumber }}</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size: 0.78rem;">City · Family size</div>
+        <div style="font-weight: 600;">{{ b.city }} · {{ b.familySize }}</div>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <div class="muted" style="font-size: 0.78rem;">Address</div>
+        <div>{{ b.address }}</div>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <div class="muted" style="font-size: 0.78rem;">Family circumstances</div>
+        <div>{{ b.familyCircumstances }}</div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
+      <div>
+        <div class="muted" style="margin-bottom: 6px; font-size: 0.78rem;">CNIC Front</div>
+        <div class="cnic-img-wrap">
+          @if (resolvedFront(b)) {
+            <img [src]="resolvedFront(b)" alt="CNIC Front" (error)="onImgError($event, 'front')" />
+          } @else {
+            <div class="cnic-placeholder"><i class="pi pi-id-card"></i><span>No CNIC front uploaded</span></div>
+          }
+        </div>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom: 6px; font-size: 0.78rem;">CNIC Back</div>
+        <div class="cnic-img-wrap">
+          @if (resolvedBack(b)) {
+            <img [src]="resolvedBack(b)" alt="CNIC Back" (error)="onImgError($event, 'back')" />
+          } @else {
+            <div class="cnic-placeholder"><i class="pi pi-id-card"></i><span>No CNIC back uploaded</span></div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 14px;">
+      <label style="display:block; font-weight:600; margin-bottom: 8px;">Decision</label>
+      <div style="display: flex; gap: 18px;">
+        <label style="display:flex; align-items:center; gap: 6px; cursor: pointer;"><p-radiobutton name="dec" value="approve" [(ngModel)]="decision"></p-radiobutton> Approve</label>
+        <label style="display:flex; align-items:center; gap: 6px; cursor: pointer;"><p-radiobutton name="dec" value="reject" [(ngModel)]="decision"></p-radiobutton> Reject</label>
+        <label style="display:flex; align-items:center; gap: 6px; cursor: pointer;"><p-radiobutton name="dec" value="request_info" [(ngModel)]="decision"></p-radiobutton> Request more info</label>
+      </div>
+    </div>
+
+    @if (decision === 'approve') {
+      <div style="margin-bottom: 14px;">
+        <p-checkbox [(ngModel)]="cnicVerified" [binary]="true" inputId="cnicV"></p-checkbox>
+        <label for="cnicV" style="margin-left: 8px;">I have verified the CNIC matches the documents and beneficiary details.</label>
+      </div>
+    }
+
+    @if (decision === 'reject') {
+      <div style="margin-bottom: 14px;">
+        <label style="display:block; font-weight:600; margin-bottom: 6px;">Reason</label>
+        <p-select [(ngModel)]="rejectionCode" [options]="rejectionCodes" optionLabel="label" optionValue="value" styleClass="w-full"></p-select>
+      </div>
+      @if (rejectionCode === 'other') {
+        <div style="margin-bottom: 14px;">
+          <textarea pTextarea rows="3" maxlength="500" style="width: 100%;" [(ngModel)]="rejectionText" placeholder="Reason sent to the beneficiary"></textarea>
+        </div>
+      }
+    }
+
+    <div style="margin-bottom: 14px;">
+      <label style="display:block; font-weight:600; margin-bottom: 6px;">Internal notes (admin only)</label>
+      <textarea pTextarea rows="2" maxlength="1000" style="width: 100%;" [(ngModel)]="internalNotes"></textarea>
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="showDialog.set(false)"></p-button>
+    <p-button label="Submit decision" icon="pi pi-check" styleClass="p-button-primary" (onClick)="submit()"></p-button>
+  </ng-template>
+</p-dialog>

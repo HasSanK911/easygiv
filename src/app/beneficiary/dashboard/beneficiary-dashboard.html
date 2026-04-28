@@ -1,0 +1,84 @@
+<div class="page-header">
+  <div>
+    <h1>Welcome, {{ auth.user()?.name }}</h1>
+    <div class="crumbs">Track your donation requests and received funds.</div>
+  </div>
+  <a routerLink="/beneficiary/create-request"><p-button label="New Request" icon="pi pi-plus" styleClass="p-button-primary"></p-button></a>
+</div>
+
+@if (auth.user()?.status === 'pending') {
+  <div class="eg-card" style="background: #fffbeb; border-color: #fde68a; margin-bottom: 18px;">
+    <div style="display: flex; gap: 14px; align-items: center;">
+      <i class="pi pi-clock" style="font-size: 1.5rem; color: #f59e0b;"></i>
+      <div>
+        <div style="font-weight: 700;">Account under review</div>
+        <div class="muted" style="font-size: 0.88rem;">Our verification team is reviewing your CNIC. You'll be able to post requests once approved.</div>
+      </div>
+    </div>
+  </div>
+}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="icon"><i class="pi pi-wallet"></i></div>
+    <div>
+      <div class="label">Total received</div>
+      <div class="value">{{ totalReceived() | pkr }}</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon success"><i class="pi pi-check-circle"></i></div>
+    <div>
+      <div class="label">Active requests</div>
+      <div class="value">{{ activeCount() }}</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon warn"><i class="pi pi-clock"></i></div>
+    <div>
+      <div class="label">Pending review</div>
+      <div class="value">{{ pendingCount() }}</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon info"><i class="pi pi-list"></i></div>
+    <div>
+      <div class="label">Total requests</div>
+      <div class="value">{{ requests().length }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="eg-card">
+  <h3>My recent requests</h3>
+  <p-table [value]="requests()" [rows]="5" [paginator]="false" responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Goal</th>
+        <th>Funded</th>
+        <th>Progress</th>
+        <th>Status</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-r>
+      <tr>
+        <td>{{ r.title }}</td>
+        <td>{{ r.category?.name }}</td>
+        <td>{{ r.amountRequested | pkr }}</td>
+        <td>{{ r.amountFunded | pkr }}</td>
+        <td>
+          <div class="progress-track" style="width: 120px;">
+            <div class="progress-fill" [style.width.%]="r.fundingPercentage"></div>
+          </div>
+          <small class="muted">{{ r.fundingPercentage }}%</small>
+        </td>
+        <td><app-status-badge [status]="r.status"></app-status-badge></td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="6" style="text-align: center; padding: 30px;" class="muted">No requests yet. Create one to get started.</td></tr>
+    </ng-template>
+  </p-table>
+</div>

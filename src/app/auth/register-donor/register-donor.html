@@ -1,0 +1,62 @@
+<h1>Donor sign up</h1>
+<p class="lead">Join Easygiv as a donor and start making an impact today.</p>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  @if (error()) {
+    <div style="margin-bottom: 14px;">
+      <p-message severity="error" [text]="error()!" styleClass="full-width"></p-message>
+    </div>
+  }
+
+  <div class="form-group">
+    <label>Full name</label>
+    <input pInputText formControlName="fullName" class="full-width" placeholder="John Doe" />
+  </div>
+
+  <div class="form-group">
+    <label>Email</label>
+    <input pInputText type="email" formControlName="email" class="full-width" placeholder="you@example.com" />
+  </div>
+
+  <div class="form-group">
+    <label>Phone (optional)</label>
+    <input pInputText formControlName="phone" class="full-width" placeholder="+923001234567" />
+  </div>
+
+  <div class="form-group">
+    <label>Nationality</label>
+    <p-select formControlName="nationality" [options]="countries" optionLabel="label" optionValue="value" placeholder="Select country" styleClass="full-width"></p-select>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    <div class="form-group">
+      <label>Password</label>
+      <p-password formControlName="password" [toggleMask]="true" styleClass="full-width" inputStyleClass="full-width" placeholder="Min 8 characters"></p-password>
+    </div>
+    <div class="form-group">
+      <label>Confirm password</label>
+      <p-password formControlName="passwordConfirmation" [feedback]="false" [toggleMask]="true" styleClass="full-width" inputStyleClass="full-width" placeholder="Re-enter password"></p-password>
+    </div>
+  </div>
+
+  <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #f9fafb; border-radius: 10px;">
+    <div>
+      <div style="font-weight: 600;">Donate anonymously</div>
+      <div class="muted" style="font-size: 0.82rem;">Hide your name from beneficiaries by default.</div>
+    </div>
+    <p-toggleswitch formControlName="anonymousMode"></p-toggleswitch>
+  </div>
+
+  <div class="form-group">
+    <p-checkbox formControlName="termsAccepted" [binary]="true" inputId="terms"></p-checkbox>
+    <label for="terms" style="display: inline; margin-left: 6px; font-weight: normal;">
+      I agree to Easygiv's <a routerLink="/about-us">Terms of Service</a> and Privacy Policy.
+    </label>
+  </div>
+
+  <p-button type="submit" label="Create account" [loading]="loading()" styleClass="p-button-primary full-width"></p-button>
+
+  <div class="alt-action">
+    Already have an account? <a routerLink="/auth/login">Sign in</a>
+  </div>
+</form>

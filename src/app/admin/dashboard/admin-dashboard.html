@@ -1,0 +1,131 @@
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <div class="crumbs">Welcome back, {{ auth.user()?.name }}</div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  @if (canSee('super', 'finance')) {
+    <div class="kpi-card">
+      <div class="icon"><i class="pi pi-wallet"></i></div>
+      <div>
+        <div class="label">Total funds raised</div>
+        <div class="value">{{ totals().funds | pkr }}</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="icon success"><i class="pi pi-chart-line"></i></div>
+      <div>
+        <div class="label">Funds raised this month</div>
+        <div class="value">{{ totals().monthly | pkr }}</div>
+      </div>
+    </div>
+  }
+  @if (canSee('super', 'support')) {
+    <div class="kpi-card">
+      <div class="icon info"><i class="pi pi-users"></i></div>
+      <div>
+        <div class="label">Total donors</div>
+        <div class="value">{{ totals().donors }}</div>
+      </div>
+    </div>
+  }
+  @if (canSee('super', 'request', 'support')) {
+    <div class="kpi-card">
+      <div class="icon warn"><i class="pi pi-id-card"></i></div>
+      <div>
+        <div class="label">Active beneficiaries</div>
+        <div class="value">{{ totals().beneficiaries }}</div>
+      </div>
+    </div>
+  }
+  @if (canSee('super', 'request')) {
+    <div class="kpi-card">
+      <div class="icon danger"><i class="pi pi-clock"></i></div>
+      <div>
+        <div class="label">Pending beneficiary approvals</div>
+        <div class="value">{{ pendingBeneficiaries().length }}</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="icon warn"><i class="pi pi-list-check"></i></div>
+      <div>
+        <div class="label">Pending request reviews</div>
+        <div class="value">{{ pendingRequests().length }}</div>
+      </div>
+    </div>
+  }
+  @if (canSee('super', 'finance')) {
+    <div class="kpi-card">
+      <div class="icon info"><i class="pi pi-send"></i></div>
+      <div>
+        <div class="label">Pending disbursements</div>
+        <div class="value">{{ pendingDisbursements().length }}</div>
+      </div>
+    </div>
+  }
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 18px;">
+  @if (canSee('super', 'finance')) {
+    <div class="eg-card">
+      <h3>Monthly donation trend</h3>
+      <p-chart type="line" [data]="trendData" [options]="trendOptions" height="280"></p-chart>
+    </div>
+    <div class="eg-card">
+      <h3>Donations by category</h3>
+      <p-chart type="doughnut" [data]="donutData" [options]="donutOptions" height="280"></p-chart>
+    </div>
+  }
+</div>
+
+@if (canSee('super', 'request')) {
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px;">
+    <div class="eg-card">
+      <h3>Pending beneficiaries</h3>
+      <p-table [value]="pendingBeneficiaries()" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Name</th>
+            <th>City</th>
+            <th>Submitted</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-b>
+          <tr>
+            <td>{{ b.fullName }}</td>
+            <td>{{ b.city }}</td>
+            <td>{{ b.createdAt | date: 'mediumDate' }}</td>
+            <td><p-button label="Review" size="small" styleClass="p-button-primary"></p-button></td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage"><tr><td colspan="4" style="text-align:center;padding:20px;" class="muted">No pending beneficiaries.</td></tr></ng-template>
+      </p-table>
+    </div>
+
+    <div class="eg-card">
+      <h3>Pending request reviews</h3>
+      <p-table [value]="pendingRequests()" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Title</th>
+            <th>Amount</th>
+            <th>Urgency</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-r>
+          <tr>
+            <td>{{ r.title }}</td>
+            <td>{{ r.amountRequested | pkr }}</td>
+            <td><app-status-badge [status]="r.urgency"></app-status-badge></td>
+            <td><p-button label="Review" size="small" styleClass="p-button-primary"></p-button></td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage"><tr><td colspan="4" style="text-align:center;padding:20px;" class="muted">No pending requests.</td></tr></ng-template>
+      </p-table>
+    </div>
+  </div>
+}

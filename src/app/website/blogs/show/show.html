@@ -1,0 +1,232 @@
+<main>
+  <!-- BREADCRUMBS SECTION START -->
+  <section class="ul-breadcrumb ul-section-spacing">
+    <div class="ul-container">
+      <h2 class="ul-breadcrumb-title">{{ title() }}</h2>
+      <ul class="ul-breadcrumb-nav">
+        <li><a routerLink="/home">Home</a></li>
+        <li><span class="separator"><i class="flaticon-right"></i></span></li>
+        <li><a routerLink="/blogs">Blogs</a></li>
+        <li><span class="separator"><i class="flaticon-right"></i></span></li>
+        <li>{{ title() }}</li>
+      </ul>
+    </div>
+  </section>
+  <!-- BREADCRUMBS SECTION END -->
+
+  <!-- BLOG SECTION START -->
+  <div class="ul-section-spacing">
+    <div class="ul-container">
+      <div class="row ul-bs-row gy-5 flex-column-reverse flex-md-row">
+        <!-- sidebar -->
+        <div class="col-lg-4 col-md-5">
+          <div class="ul-inner-sidebar">
+            <div class="ul-inner-sidebar-widget ul-inner-sidebar-search">
+              <h3 class="ul-inner-sidebar-widget-title">Search</h3>
+              <div class="ul-inner-sidebar-widget-content">
+                <form (submit)="preventSubmit($event)" class="ul-blog-search-form">
+                  <input type="search" name="blog-search" id="ul-blog-search" placeholder="Search Here" />
+                  <button type="submit"><span class="icon"><i class="flaticon-search"></i></span></button>
+                </form>
+              </div>
+            </div>
+
+            <div class="ul-inner-sidebar-widget categories">
+              <h3 class="ul-inner-sidebar-widget-title">Categories</h3>
+              <div class="ul-inner-sidebar-widget-content">
+                <div class="ul-inner-sidebar-categories">
+                  <a routerLink="/start-a-fundraiser">Charity <span>(08)</span></a>
+                  <a routerLink="/start-a-fundraiser">Crowdfunding <span>(11)</span></a>
+                  <a routerLink="/start-a-fundraiser">Industries <span>(18)</span></a>
+                  <a routerLink="/start-a-fundraiser">Innovations <span>(11)</span></a>
+                  <a routerLink="/start-a-fundraiser">Technology <span>(07)</span></a>
+                </div>
+              </div>
+            </div>
+
+            <div class="ul-inner-sidebar-widget posts">
+              <h3 class="ul-inner-sidebar-widget-title">Recent Posts</h3>
+              <div class="ul-inner-sidebar-widget-content">
+                <div class="ul-inner-sidebar-posts">
+                  @for (recent of recentPosts(); track recent.id) {
+                    <div class="ul-inner-sidebar-post">
+                      <a [routerLink]="['/blogs', recent.id]" class="d-block text-decoration-none">
+                        <div class="img">
+                          <img [src]="recent.coverImageUrl || 'img/blog-1.jpg'" alt="" />
+                        </div>
+                      </a>
+                      <div class="txt">
+                        <h4 class="title">
+                          <a [routerLink]="['/blogs', recent.id]">{{ recent.title }}</a>
+                        </h4>
+                        <span class="date"><span>{{ recent.publishedAt | date: 'mediumDate' }}</span></span>
+                      </div>
+                    </div>
+                  } @empty {
+                    <div class="muted" style="font-size: 0.85rem;">No other posts yet.</div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="ul-inner-sidebar-widget tags">
+              <h3 class="ul-inner-sidebar-widget-title">Tag Cloud</h3>
+              <div class="ul-inner-sidebar-widget-content">
+                <div class="ul-inner-sidebar-tags">
+                  <a routerLink="/blogs">Crowdfunding</a>
+                  <a routerLink="/blogs">Innovations</a>
+                  <a routerLink="/blogs">Justice</a>
+                  <a routerLink="/blogs">Lead</a>
+                  <a routerLink="/blogs">Startup</a>
+                  <a routerLink="/blogs">Technology</a>
+                  <a routerLink="/blogs">Market</a>
+                  <a routerLink="/blogs">Court</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- blog details -->
+        <div class="col-lg-8 col-md-7">
+          <div class="ul-blog-details ul-blog-inner mb-0">
+            <div class="ul-blog-2 ul-blog-inner">
+              <div class="ul-blog-img">
+                <img [src]="heroImage()" alt="" />
+              </div>
+              <div class="ul-blog-txt">
+                <div class="ul-blog-infos">
+                  <div class="ul-blog-info">
+                    <span class="icon"><i class="flaticon-account"></i></span>
+                    <span class="text">By {{ post()?.author || 'Admin' }}</span>
+                  </div>
+                  <div class="ul-blog-info">
+                    <span class="icon"><i class="flaticon-price-tag"></i></span>
+                    <span class="text">{{ post()?.category || 'Donation' }}</span>
+                  </div>
+                </div>
+                <h2 class="ul-blog-title">{{ title() }}</h2>
+                @if (post()) {
+                  <div class="ul-donation-details-summary-txt ul-blog-details-txt" [innerHTML]="post()!.contentHtml"></div>
+                } @else {
+                  <p class="muted">This blog post is no longer available.</p>
+                }
+              </div>
+            </div>
+
+            <div class="ul-blog-details-actions">
+              <div class="tags-wrapper">
+                <h4 class="actions-title">Tags:</h4>
+                <div class="ul-blog-sidebar-tags tags">
+                  <a routerLink="/blogs">Reseller</a>
+                  <a routerLink="/blogs">Hosting</a>
+                  <a routerLink="/blogs">WP Hosting</a>
+                </div>
+              </div>
+
+              <div class="shares-wrapper">
+                <h4 class="actions-title">Share:</h4>
+                <div class="share-options">
+                  <a href="#" aria-label="Facebook"><i class="flaticon-facebook"></i></a>
+                  <a href="#" aria-label="Twitter"><i class="flaticon-twitter"></i></a>
+                  <a href="#" aria-label="LinkedIn"><i class="flaticon-linkedin-big-logo"></i></a>
+                  <a href="#" aria-label="Instagram"><i class="flaticon-instagram"></i></a>
+                </div>
+              </div>
+            </div>
+
+            <div class="ul-blog-details-bottom">
+              <div class="ul-blog-details-reviews">
+                <h3 class="ul-blog-details-inner-title ul-donation-details-summary-title">02 Comments</h3>
+
+                <div class="ul-blog-details-review">
+                  <div class="main-comment">
+                    <div class="ul-blog-details-review-reviewer-img">
+                      <img src="img/commenter-1.jpg" alt="Reviewer Image" />
+                    </div>
+
+                    <div class="ul-blog-details-review-txt">
+                      <p>
+                        Phasellus eget fermentum mauris. Suspendisse nec dignissim nulla. Integer non quam commodo,
+                        scelerisque felis id, eleifend turpis. Phasellus in nulla quis erat tempor tristique eget vel purus.
+                        Nulla pharetra pharetra pharetra. Praesent varius eget justo ut lacinia. Phasellus pharetra.
+                      </p>
+                      <div class="reviewer">
+                        <h4 class="reviewer-name">Leslie Alexander</h4>
+                        <h5 class="review-date">March 20, 2023 at 2:37 pm</h5>
+                      </div>
+                      <button type="button" class="ul-blog-details-review-reply-btn">
+                        <i class="flaticon-reply"></i> Reply
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="ul-blog-details-review-replies">
+                    <div class="ul-blog-details-review-reply">
+                      <div class="main-comment">
+                        <div class="ul-blog-details-review-reviewer-img">
+                          <img src="img/commenter-2.jpg" alt="Reviewer Image" />
+                        </div>
+
+                        <div class="ul-blog-details-review-txt">
+                          <p>
+                            Phasellus eget fermentum mauris. Suspendisse nec dignissim nulla. Integer non quam commodo,
+                            scelerisque felis id, eleifend turpis. Phasellus in nulla quis erat tempor tristique eget vel
+                            purus. Nulla pharetra pharetra pharetra. Praesent varius eget justo ut lacinia. Phasellus
+                            pharetra.
+                          </p>
+                          <div class="reviewer">
+                            <h4 class="reviewer-name">Leslie Alexander</h4>
+                            <h5 class="review-date">March 20, 2023 at 2:37 pm</h5>
+                          </div>
+                          <button type="button" class="ul-blog-details-review-reply-btn">
+                            <i class="flaticon-reply"></i> Reply
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ul-blog-details-review-form-wrapper">
+                <h3 class="ul-blog-details-inner-title ul-donation-details-summary-title">Leave a Comment</h3>
+                <p>Your email address will not be published. Required fields are marked *</p>
+                <form (submit)="preventSubmit($event)" class="ul-contact-form ul-form">
+                  <div class="row row-cols-2 row-cols-xxs-1 ul-bs-row">
+                    <div class="col">
+                      <div class="form-group">
+                        <input type="text" name="name" id="ul-blog-comment-name" placeholder="Your Name" />
+                      </div>
+                    </div>
+                    <div class="col">
+                      <div class="form-group">
+                        <input type="email" name="email" id="ul-blog-comment-email" placeholder="Email Address" />
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <input type="text" name="subject" id="ul-blog-comment-subject" placeholder="Subject" />
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-group">
+                        <textarea name="message" id="ul-blog-comment-msg" placeholder="Type your message"></textarea>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <button type="submit" class="ul-btn">
+                        <i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Get in Touch
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- BLOG SECTION END -->
+</main>

@@ -1,0 +1,59 @@
+<main>
+    <!-- BREADCRUMBS SECTION START -->
+    <section class="ul-breadcrumb ul-section-spacing">
+        <div class="ul-container">
+            <h2 class="ul-breadcrumb-title">Blogs</h2>
+            <ul class="ul-breadcrumb-nav">
+                <li><a routerLink="/home">Home</a></li>
+                <li><span class="separator"><i class="flaticon-right"></i></span></li>
+                <li>Blogs</li>
+            </ul>
+        </div>
+    </section>
+    <!-- BREADCRUMBS SECTION END -->
+
+    <!-- BLOG SECTION START -->
+    <section class="ul-blogs-2 ul-section-spacing">
+        <div class="ul-container wow animate__fadeInUp">
+            @if (hasPosts()) {
+                <div class="row row-cols-md-3 row-cols-2 row-cols-xxs-1 ul-bs-row justify-content-center">
+                    @for (post of posts(); track post.id) {
+                        <div class="col">
+                            <div class="ul-blog ul-blog-2">
+                                <a [routerLink]="['/blogs', post.id]" class="d-block text-decoration-none">
+                                    <div class="ul-blog-img">
+                                        <img [src]="post.coverImageUrl || 'img/blog-1.jpg'" alt="Blog Image">
+                                        <div class="date">
+                                            <span class="number">{{ dayOf(post.publishedAt) }}</span>
+                                            <span class="txt">{{ monthOf(post.publishedAt) }}</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                <div class="ul-blog-txt">
+                                    <div class="ul-blog-infos">
+                                        <div class="ul-blog-info">
+                                            <span class="icon"><i class="flaticon-account"></i></span>
+                                            <span class="text font-normal text-[14px] text-etGray">By {{ post.author }}</span>
+                                        </div>
+                                        <div class="ul-blog-info">
+                                            <span class="icon"><i class="flaticon-price-tag"></i></span>
+                                            <span class="text font-normal text-[14px] text-etGray">{{ post.category }}</span>
+                                        </div>
+                                    </div>
+                                    <a [routerLink]="['/blogs', post.id]" class="ul-blog-title">{{ post.title }}</a>
+                                    <a [routerLink]="['/blogs', post.id]" class="ul-blog-btn">Read More <span class="icon"><i class="flaticon-next"></i></span></a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            } @else {
+                <div style="text-align: center; padding: 60px 0;">
+                    <h3>No blog posts yet.</h3>
+                    <p>Check back soon — new stories from our community are on the way.</p>
+                </div>
+            }
+        </div>
+    </section>
+    <!-- BLOG SECTION END -->
+</main>

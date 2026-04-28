@@ -1,0 +1,194 @@
+<div class="page-header">
+  <div>
+    <h1>Create donation request</h1>
+    <div class="crumbs"><a routerLink="/beneficiary/dashboard">Dashboard</a> / New request</div>
+  </div>
+</div>
+
+@if (success()) {
+  <div class="eg-card" style="text-align: center; padding: 60px;">
+    <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(16,185,129,0.15); color: #10b981; display: grid; place-items: center; margin: 0 auto 18px;">
+      <i class="pi pi-check" style="font-size: 2rem;"></i>
+    </div>
+    <h2 style="margin: 0 0 6px;">Request submitted for review</h2>
+    <p class="muted">An admin will review your request shortly. You'll be notified by SMS once it's approved.</p>
+    <div style="margin-top: 16px;">
+      <a routerLink="/beneficiary/my-requests"><p-button label="View my requests" styleClass="p-button-primary"></p-button></a>
+    </div>
+  </div>
+} @else {
+  <div class="eg-card">
+    <!-- step indicator -->
+    <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 28px; font-size: 0.78rem;">
+      @for (s of [1,2,3,4]; track s) {
+        <div style="display: flex; align-items: center; flex: 1;">
+          <div [style.background]="step() >= s ? '#f47b29' : '#e5e7eb'"
+               [style.color]="step() >= s ? '#fff' : '#6b7280'"
+               style="width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; font-weight: 700; flex: none;">
+            {{ s }}
+          </div>
+          <div style="margin-left: 8px; font-weight: 600; color: #2d2d2d;">
+            @if (s === 1) { Basic Info }
+            @if (s === 2) { Category & Amount }
+            @if (s === 3) { Documents }
+            @if (s === 4) { Review }
+          </div>
+          @if (s < 4) {
+            <div [style.background]="step() > s ? '#f47b29' : '#e5e7eb'" style="height: 2px; flex: 1; margin: 0 12px;"></div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (step() === 1) {
+      <form [formGroup]="step1">
+        <div style="margin-bottom: 14px;">
+          <label style="display:block; font-weight:600; margin-bottom: 6px;">Title</label>
+          <input pInputText formControlName="title" style="width: 100%;" placeholder="Brief title (10–100 chars)" />
+          @if (showError('step1', 'title')) {
+            <small class="field-error">
+              @if (step1.controls['title'].hasError('required')) { Title is required. }
+              @else if (step1.controls['title'].hasError('minlength')) { Title must be at least 10 characters. }
+              @else if (step1.controls['title'].hasError('maxlength')) { Title must be at most 100 characters. }
+            </small>
+          }
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="display:block; font-weight:600; margin-bottom: 6px;">Description</label>
+          <textarea pTextarea formControlName="description" rows="6" style="width: 100%;" placeholder="Describe your situation in detail (50–2000 chars)"></textarea>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+            @if (showError('step1', 'description')) {
+              <small class="field-error">
+                @if (step1.controls['description'].hasError('required')) { Description is required. }
+                @else if (step1.controls['description'].hasError('minlength')) { Description must be at least 50 characters. }
+                @else if (step1.controls['description'].hasError('maxlength')) { Description must be at most 2000 characters. }
+              </small>
+            } @else { <span></span> }
+            <small class="muted">{{ step1.controls['description'].value?.length || 0 }} / 2000</small>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label style="display:block; font-weight:600; margin-bottom: 8px;">Urgency</label>
+            <div style="display: flex; gap: 16px;">
+              <label style="display:flex; align-items:center; gap: 6px; cursor: pointer;"><p-radiobutton name="u" value="regular" formControlName="urgency"></p-radiobutton> Regular</label>
+              <label style="display:flex; align-items:center; gap: 6px; cursor: pointer;"><p-radiobutton name="u" value="urgent" formControlName="urgency"></p-radiobutton> Urgent</label>
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-weight:600; margin-bottom: 6px;">Target date (optional)</label>
+            <p-datepicker formControlName="targetDate" [showIcon]="true" styleClass="w-full" inputStyleClass="w-full"></p-datepicker>
+          </div>
+        </div>
+      </form>
+    }
+
+    @if (step() === 2) {
+      <form [formGroup]="step2">
+        <div style="margin-bottom: 14px;">
+          <label style="display:block; font-weight:600; margin-bottom: 6px;">Category</label>
+          <p-select formControlName="categoryId" [options]="categories()" optionLabel="name" optionValue="id" placeholder="Select category" styleClass="w-full"></p-select>
+          @if (showError('step2', 'categoryId')) {
+            <small class="field-error">Please pick a category.</small>
+          }
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="display:block; font-weight:600; margin-bottom: 6px;">Amount requested (PKR)</label>
+          <p-inputnumber formControlName="amountRequested" [min]="500" [max]="1000000" styleClass="w-full" inputStyleClass="w-full"></p-inputnumber>
+          @if (showError('step2', 'amountRequested')) {
+            <small class="field-error">
+              @if (step2.controls['amountRequested'].hasError('required')) { Amount is required. }
+              @else if (step2.controls['amountRequested'].hasError('min')) { Minimum allowed is PKR 500. }
+              @else if (step2.controls['amountRequested'].hasError('max')) { Maximum allowed is PKR 1,000,000. }
+            </small>
+          }
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="display:block; font-weight:600; margin-bottom: 8px;">Disbursement method</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+            <label style="display:flex; align-items:center; gap: 8px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer;"><p-radiobutton name="dm" value="platform" formControlName="disbursementMethod"></p-radiobutton> Platform Wallet</label>
+            <label style="display:flex; align-items:center; gap: 8px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer;"><p-radiobutton name="dm" value="easypaisa" formControlName="disbursementMethod"></p-radiobutton> EasyPaisa</label>
+            <label style="display:flex; align-items:center; gap: 8px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer;"><p-radiobutton name="dm" value="jazzcash" formControlName="disbursementMethod"></p-radiobutton> JazzCash</label>
+          </div>
+        </div>
+
+        @if (isEasypaisaDisbursement()) {
+          <div style="margin-bottom: 14px; padding: 14px; background: #faf5f0; border: 1px dashed rgba(244,123,41,0.4); border-radius: 10px;">
+            <label style="display:block; font-weight:600; margin-bottom: 6px;">EasyPaisa number</label>
+            <input pInputText formControlName="easypaisaNumber" style="width: 100%;" placeholder="03001234567" inputmode="numeric" maxlength="11" />
+            <small class="muted" style="display:block; margin-top: 4px;">Funds will be released to this 11-digit EasyPaisa wallet.</small>
+          </div>
+        }
+
+        @if (isJazzcashDisbursement()) {
+          <div style="margin-bottom: 14px; padding: 14px; background: #faf5f0; border: 1px dashed rgba(244,123,41,0.4); border-radius: 10px;">
+            <label style="display:block; font-weight:600; margin-bottom: 6px;">JazzCash number</label>
+            <input pInputText formControlName="jazzcashNumber" style="width: 100%;" placeholder="03001234567" inputmode="numeric" maxlength="11" />
+            <small class="muted" style="display:block; margin-top: 4px;">Funds will be released to this 11-digit JazzCash wallet.</small>
+          </div>
+        }
+
+        @if (step2.touched && walletDisbursementError()) {
+          <div style="margin-bottom: 14px;">
+            <p-message severity="warn" [text]="walletDisbursementError()!" styleClass="w-full"></p-message>
+          </div>
+        }
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px; background: #f9fafb; border-radius: 10px;">
+          <div>
+            <div style="font-weight: 600;">Mark as Zakat-eligible</div>
+            <div class="muted" style="font-size: 0.82rem;">Subject to Ulma confirmation by admin.</div>
+          </div>
+          <p-checkbox formControlName="isZakatEligible" [binary]="true"></p-checkbox>
+        </div>
+      </form>
+    }
+
+    @if (step() === 3) {
+      <div>
+        <p class="muted" style="margin-bottom: 14px;">Upload supporting documents (medical reports, fee challans, etc.). Max 5 files, 5MB each.</p>
+        <p-fileupload mode="advanced" [multiple]="true" accept=".pdf,image/*" [maxFileSize]="5242880" [auto]="true" [customUpload]="true" (onSelect)="onDocs($event)" chooseLabel="Choose files"></p-fileupload>
+        @if (documents.length) {
+          <ul style="margin-top: 12px; padding-left: 20px;">
+            @for (d of documents; track d.name) { <li>{{ d.name }} ({{ (d.size/1024).toFixed(0) }} KB)</li> }
+          </ul>
+        }
+      </div>
+    }
+
+    @if (step() === 4) {
+      <div>
+        <h3>Review & submit</h3>
+        <div class="muted" style="margin-bottom: 16px;">Please confirm the details below before submitting for review.</div>
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 8px 16px; margin-bottom: 14px;">
+          <div class="muted">Title</div><div>{{ step1.value.title }}</div>
+          <div class="muted">Description</div><div>{{ step1.value.description }}</div>
+          <div class="muted">Urgency</div><div style="text-transform: capitalize;">{{ step1.value.urgency }}</div>
+          <div class="muted">Category</div><div>{{ categoryName(step2.value.categoryId) }}</div>
+          <div class="muted">Amount</div><div>{{ step2.value.amountRequested | pkr }}</div>
+          <div class="muted">Disbursement</div><div style="text-transform: capitalize;">{{ step2.value.disbursementMethod }}</div>
+          <div class="muted">Zakat-eligible</div><div>{{ step2.value.isZakatEligible ? 'Yes (pending Ulma confirmation)' : 'No' }}</div>
+          <div class="muted">Documents</div><div>{{ documents.length }} attached</div>
+        </div>
+      </div>
+    }
+
+    @if (stepError()) {
+      <div style="display:block; margin-top: 14px;">
+        <p-message severity="warn" [text]="stepError()" styleClass="w-full"></p-message>
+      </div>
+    }
+
+    <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 22px;">
+      @if (step() > 1) {
+        <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" (onClick)="prev()"></p-button>
+      } @else {
+        <span></span>
+      }
+      @if (step() < 4) {
+        <p-button label="Continue" icon="pi pi-arrow-right" iconPos="right" styleClass="p-button-primary" (onClick)="next()"></p-button>
+      } @else {
+        <p-button label="Submit for review" icon="pi pi-send" styleClass="p-button-primary" [loading]="loading()" (onClick)="submit()"></p-button>
+      }
+    </div>
+  </div>
+}

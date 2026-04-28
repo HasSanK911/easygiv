@@ -1,0 +1,61 @@
+<h1>Welcome back</h1>
+<p class="lead">Sign in to your Easygiv account to continue.</p>
+
+<div class="role-tabs" style="grid-template-columns: 1fr 1fr 1fr;">
+  <div class="role-tab" [class.active]="selectedRole() === 'donor'" (click)="setRole('donor')">
+    <i class="pi pi-heart" style="display:block;font-size:1.2rem;margin-bottom:6px;"></i>
+    Donor
+  </div>
+  <div class="role-tab" [class.active]="selectedRole() === 'beneficiary'" (click)="setRole('beneficiary')">
+    <i class="pi pi-user" style="display:block;font-size:1.2rem;margin-bottom:6px;"></i>
+    Beneficiary
+  </div>
+  <div class="role-tab" [class.active]="selectedRole() === 'admin'" (click)="setRole('admin')">
+    <i class="pi pi-shield" style="display:block;font-size:1.2rem;margin-bottom:6px;"></i>
+    Admin
+  </div>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  @if (error()) {
+    <div style="margin-bottom: 14px;">
+      <p-message severity="error" [text]="error()!" styleClass="full-width"></p-message>
+    </div>
+  }
+
+  <div class="form-group">
+    <label>{{ selectedRole() === 'beneficiary' ? 'Phone number' : 'Email address' }}</label>
+    <input type="text" pInputText formControlName="identifier" class="full-width" [placeholder]="selectedRole() === 'beneficiary' ? '+923001234567' : 'you@example.com'" />
+  </div>
+
+  <div class="form-group">
+    <label>Password</label>
+    <p-password formControlName="password" [feedback]="false" [toggleMask]="true" styleClass="full-width" inputStyleClass="full-width" placeholder="Enter your password"></p-password>
+  </div>
+
+  @if (selectedRole() === 'admin') {
+    <div class="form-group">
+      <label>Admin role</label>
+      <p-select formControlName="adminLevel" [options]="adminLevels" optionLabel="label" optionValue="value" placeholder="Select role" styleClass="full-width"></p-select>
+    </div>
+  }
+
+  <div class="links">
+    <p-checkbox formControlName="rememberMe" [binary]="true" label="Remember me" inputId="remember"></p-checkbox>
+    <a routerLink="/auth/forgot-password">Forgot password?</a>
+  </div>
+
+  <p-button type="submit" label="Sign in" [loading]="loading()" styleClass="p-button-primary full-width"></p-button>
+
+  @if (selectedRole() !== 'admin') {
+    <p-divider align="center"><span class="muted">or</span></p-divider>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <p-button label="Google" icon="pi pi-google" severity="secondary" [outlined]="true" styleClass="full-width"></p-button>
+      <p-button label="Facebook" icon="pi pi-facebook" severity="secondary" [outlined]="true" styleClass="full-width"></p-button>
+    </div>
+  }
+
+  <div class="alt-action">
+    Don't have an account? <a routerLink="/auth/register">Create one</a>
+  </div>
+</form>

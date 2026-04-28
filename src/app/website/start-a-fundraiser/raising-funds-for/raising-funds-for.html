@@ -1,0 +1,49 @@
+<section class="ul-raising-funds-for" aria-labelledby="raising-funds-for-heading">
+  <h3 id="raising-funds-for-heading" class="ul-raising-funds-for__title">
+    I'm Raising These Funds For..
+  </h3>
+
+  <div class="ul-raising-funds-for__list" role="radiogroup" aria-labelledby="raising-funds-for-heading">
+    <button
+      type="button"
+      role="radio"
+      class="ul-raising-funds-for__card"
+      [class.ul-raising-funds-for__card--active]="isSelected('personal')"
+      [attr.aria-checked]="isSelected('personal') ? 'true' : 'false'"
+      (click)="select('personal')"
+    >
+      <span class="ul-raising-funds-for__card-title">Myself Or Someone Else</span>
+      <span class="ul-raising-funds-for__card-desc">
+        Funds raised will go to a personal bank account.
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="radio"
+      class="ul-raising-funds-for__card"
+      [class.ul-raising-funds-for__card--active]="isSelected('organization')"
+      [attr.aria-checked]="isSelected('organization') ? 'true' : 'false'"
+      (click)="select('organization')"
+    >
+      <span class="ul-raising-funds-for__card-title">My Organization</span>
+      <span class="ul-raising-funds-for__card-desc">
+        Funds raised will go to an organizational bank account.
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="radio"
+      class="ul-raising-funds-for__card"
+      [class.ul-raising-funds-for__card--active]="isSelected('charity')"
+      [attr.aria-checked]="isSelected('charity') ? 'true' : 'false'"
+      (click)="select('charity')"
+    >
+      <span class="ul-raising-funds-for__card-title">Charity Or Cause</span>
+      <span class="ul-raising-funds-for__card-desc">
+        Choose your favourite charity or cause; funds raised will go directly to them.
+      </span>
+    </button>
+  </div>
+</section>

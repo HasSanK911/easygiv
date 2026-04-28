@@ -1,0 +1,125 @@
+<div class="page-header">
+  <div>
+    <h1>Make a donation</h1>
+    <div class="crumbs"><a routerLink="/donor/browse">Browse</a> / Donate</div>
+  </div>
+</div>
+
+@if (success()) {
+  <div class="eg-card" style="text-align: center; padding: 60px;">
+    <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); color: #10b981; display: grid; place-items: center; margin: 0 auto 18px;">
+      <i class="pi pi-check" style="font-size: 2rem;"></i>
+    </div>
+    <h2 style="margin: 0 0 6px;">Thank you for donating!</h2>
+    <p class="muted">A receipt has been sent to your email.</p>
+    <div style="margin-top: 16px; display: flex; gap: 10px; justify-content: center;">
+      <a routerLink="/donor/donations"><p-button label="View donations" severity="secondary"></p-button></a>
+      <a routerLink="/donor/browse"><p-button label="Browse more" styleClass="p-button-primary"></p-button></a>
+    </div>
+  </div>
+} @else if (request()) {
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 18px;">
+    <div class="eg-card">
+      <h3>Your donation</h3>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div style="margin-bottom: 16px;">
+          <label style="font-weight: 600; display: block; margin-bottom: 6px;">Quick amount</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            @for (a of quickAmounts; track a) {
+              <button type="button" (click)="pick(a)"
+                [style.background]="form.value.amount === a ? '#f47b29' : '#fff'"
+                [style.color]="form.value.amount === a ? '#fff' : '#374151'"
+                [style.border-color]="form.value.amount === a ? '#f47b29' : '#e5e7eb'"
+                style="border: 1px solid; padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.88rem;">
+                {{ a | pkr }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label style="font-weight: 600; display: block; margin-bottom: 6px;">Custom amount (PKR)</label>
+          <p-inputnumber formControlName="amount" [min]="100" [max]="1000000" styleClass="full-width" inputStyleClass="full-width"></p-inputnumber>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label style="font-weight: 600; display: block; margin-bottom: 8px;">Donation type</label>
+          <div style="display: flex; gap: 16px;">
+            <p-radiobutton name="dtype" value="one-time" formControlName="donationType" inputId="oneTime"></p-radiobutton>
+            <label for="oneTime" style="margin: 0; cursor: pointer;">One-time</label>
+            <p-radiobutton name="dtype" value="recurring" formControlName="donationType" inputId="recurring"></p-radiobutton>
+            <label for="recurring" style="margin: 0; cursor: pointer;">Monthly recurring</label>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label style="font-weight: 600; display: block; margin-bottom: 6px;">Optional message</label>
+          <textarea pTextarea formControlName="message" rows="3" maxlength="200" class="full-width" placeholder="Words of encouragement (optional)"></textarea>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #f9fafb; border-radius: 10px; margin-bottom: 16px;">
+          <div>
+            <div style="font-weight: 600;">Donate anonymously</div>
+            <div class="muted" style="font-size: 0.82rem;">The beneficiary won't see your name.</div>
+          </div>
+          <p-toggleswitch formControlName="isAnonymous"></p-toggleswitch>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label style="font-weight: 600; display: block; margin-bottom: 8px;">Payment method</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            @for (m of paymentMethods; track m.value) {
+              <label
+                [style.border-color]="form.value.paymentMethod === m.value ? '#f47b29' : '#e5e7eb'"
+                [style.background]="form.value.paymentMethod === m.value ? 'rgba(244,123,41,0.06)' : '#fff'"
+                style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid; border-radius: 10px; cursor: pointer;">
+                <p-radiobutton name="payment" [value]="m.value" formControlName="paymentMethod"></p-radiobutton>
+                <i class="pi" [class]="m.icon"></i>
+                <span>{{ m.label }}</span>
+              </label>
+            }
+          </div>
+        </div>
+
+        @if (isEasypaisa()) {
+          <div style="margin-bottom: 16px; padding: 14px; background: #faf5f0; border: 1px dashed rgba(244,123,41,0.4); border-radius: 10px;">
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">EasyPaisa mobile number</label>
+            <input pInputText formControlName="easypaisaNumber" class="full-width" placeholder="03001234567" inputmode="numeric" maxlength="11" />
+            <small class="muted" style="display: block; margin-top: 4px;">11 digits starting with 03 — payment confirmation will be sent to this number.</small>
+          </div>
+        }
+
+        @if (isJazzcash()) {
+          <div style="margin-bottom: 16px; padding: 14px; background: #faf5f0; border: 1px dashed rgba(244,123,41,0.4); border-radius: 10px;">
+            <label style="font-weight: 600; display: block; margin-bottom: 6px;">JazzCash mobile number</label>
+            <input pInputText formControlName="jazzcashNumber" class="full-width" placeholder="03001234567" inputmode="numeric" maxlength="11" />
+            <small class="muted" style="display: block; margin-top: 4px;">11 digits starting with 03 — payment confirmation will be sent to this number.</small>
+          </div>
+        }
+
+        @if (form.touched && walletError()) {
+          <div style="margin-bottom: 14px;">
+            <p-message severity="warn" [text]="walletError()!" styleClass="full-width"></p-message>
+          </div>
+        }
+
+        <p-button type="submit" label="Donate now" icon="pi pi-heart" [loading]="loading()" styleClass="p-button-primary full-width"></p-button>
+      </form>
+    </div>
+
+    <div class="eg-card">
+      <h3>You're donating to</h3>
+      <div style="height: 160px; border-radius: 10px; background-size: cover; background-position: center; margin-bottom: 12px;" [style.background-image]="'url(' + (request()!.imageUrl || 'img/donations-img-1.png') + ')'"></div>
+      <h4 style="margin: 0 0 6px;">{{ request()!.title }}</h4>
+      <p class="muted" style="font-size: 0.85rem;">{{ request()!.description }}</p>
+
+      <div class="amounts" style="margin-top: 12px; font-size: 0.85rem; color: #6b7280; display: flex; justify-content: space-between;">
+        <span>Raised <strong style="color: #2d2d2d;">{{ request()!.amountFunded | pkr }}</strong></span>
+        <span>Goal <strong style="color: #2d2d2d;">{{ request()!.amountRequested | pkr }}</strong></span>
+      </div>
+      <div class="progress-track" style="margin-top: 6px;">
+        <div class="progress-fill" [style.width.%]="request()!.fundingPercentage"></div>
+      </div>
+    </div>
+  </div>
+}
