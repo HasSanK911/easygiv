@@ -11,7 +11,7 @@ import { AuthService } from '../../core/services/auth.service';
     <div class="portal-wrap">
       <aside class="side-nav">
         <div class="portal-brand">
-          <span class="logo-mark">E</span>
+          <img src="img/easygiv_logo.png" alt="Easygiv" class="brand-logo" />
           <span class="brand-text">Easygiv</span>
         </div>
         <div class="portal-nav-links">

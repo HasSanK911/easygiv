@@ -5,13 +5,11 @@
             <div class="ul-footer-top-contact-infos">
                 <!-- single info -->
                 <div class="ul-footer-top-contact-info">
-                    <!-- icon -->
                     <div class="ul-footer-top-contact-info-icon">
                         <div class="ul-footer-top-contact-info-icon-inner">
                             <i class="flaticon-pin"></i>
                         </div>
                     </div>
-                    <!-- txt -->
                     <div class="ul-footer-top-contact-info-txt">
                         <span class="ul-footer-top-contact-info-label">Address</span>
                         <h5 class="ul-footer-top-contact-info-address">4648 Rocky Road Philadelphia PA, 1920</h5>
@@ -20,28 +18,24 @@
 
                 <!-- single info -->
                 <div class="ul-footer-top-contact-info">
-                    <!-- icon -->
                     <div class="ul-footer-top-contact-info-icon">
                         <div class="ul-footer-top-contact-info-icon-inner">
                             <i class="flaticon-email"></i>
                         </div>
                     </div>
-                    <!-- txt -->
                     <div class="ul-footer-top-contact-info-txt">
                         <span class="ul-footer-top-contact-info-label">Send Email</span>
-                        <h5 class="ul-footer-top-contact-info-address"><a href="mailto:info@exmple.com">info@exmple.com</a></h5>
+                        <h5 class="ul-footer-top-contact-info-address"><a href="mailto:info@easygiv.org">info&#64;easygiv.org</a></h5>
                     </div>
                 </div>
 
                 <!-- single info -->
                 <div class="ul-footer-top-contact-info">
-                    <!-- icon -->
                     <div class="ul-footer-top-contact-info-icon">
                         <div class="ul-footer-top-contact-info-icon-inner">
                             <i class="flaticon-telephone-call-1"></i>
                         </div>
                     </div>
-                    <!-- txt -->
                     <div class="ul-footer-top-contact-info-txt">
                         <span class="ul-footer-top-contact-info-label">Call Emergency</span>
                         <h5 class="ul-footer-top-contact-info-address"><a href="tel:88012365499">+88 0123 654 99</a></h5>
@@ -55,13 +49,13 @@
         <div class="ul-footer-container">
             <div class="ul-footer-middle-wrapper wow animate__fadeInUp">
                 <div class="ul-footer-about">
-                    <a href="index-2.html"><img src="img/easygiv_logo.jpg" alt="logo" class="logo"></a>
-                    <p class="ul-footer-about-txt">Phasellus ultricies aliquam volutpat ullamcorper laoreet neque, a lacinia curabitur lacinia mollis</p>
+                    <a routerLink="/home"><img src="img/easygiv_logo.png" alt="Easygiv" class="logo"></a>
+                    <p class="ul-footer-about-txt">Easygiv connects verified beneficiaries with donors so every rupee reaches the people who need it most.</p>
                     <div class="ul-footer-socials">
-                        <a href="#"><i class="flaticon-facebook"></i></a>
-                        <a href="#"><i class="flaticon-twitter"></i></a>
-                        <a href="#"><i class="flaticon-linkedin-big-logo"></i></a>
-                        <a href="#"><i class="flaticon-youtube"></i></a>
+                        <a href="#" aria-label="Facebook"><i class="flaticon-facebook"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="flaticon-twitter"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="flaticon-linkedin-big-logo"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="flaticon-youtube"></i></a>
                     </div>
                 </div>
 
@@ -69,11 +63,14 @@
                     <h3 class="ul-footer-widget-title">Quick Links</h3>
 
                     <div class="ul-footer-widget-links">
-                        <a href="about.html">About Us</a>
-                        <a href="services.html">Our Services</a>
-                        <a href="blog.html">Our Blogs</a>
-                        <a href="faq.html">FAQ’S</a>
-                        <a href="contact.html">Contact Us</a>
+                        <a routerLink="/home">Home</a>
+                        <a routerLink="/about-us">About Us</a>
+                        <a routerLink="/browse">Browse Requests</a>
+                        <a routerLink="/success-stories">Success Stories</a>
+                        <a routerLink="/events">Events</a>
+                        <a routerLink="/blogs">Blogs</a>
+                        <a routerLink="/faq">FAQ</a>
+                        <a routerLink="/contact-us">Contact Us</a>
                     </div>
                 </div>
 
@@ -81,57 +78,42 @@
                     <h3 class="ul-footer-widget-title">Recent Posts</h3>
 
                     <div class="ul-blog-sidebar-posts">
-                        <!-- single post -->
-                        <div class="ul-blog-sidebar-post ul-footer-post">
-                            <div class="img">
-                                <img src="img/blog-2.jpg" alt="Post Image">
+                        @for (p of recentPosts(); track p.id) {
+                            <div class="ul-blog-sidebar-post ul-footer-post">
+                                <div class="img">
+                                    <img [src]="p.coverImageUrl || 'img/blog-1.jpg'" alt="Post Image">
+                                </div>
+                                <div class="txt">
+                                    <span class="date">
+                                        <span class="icon"><i class="flaticon-calendar"></i></span>
+                                        <span>{{ p.publishedAt | date: 'mediumDate' }}</span>
+                                    </span>
+                                    <h4 class="title"><a [routerLink]="['/blogs', p.id]">{{ p.title }}</a></h4>
+                                </div>
                             </div>
-
-                            <div class="txt">
-                                <span class="date">
-                                    <span class="icon"><i class="flaticon-calendar"></i></span>
-                                    <span>May 12, 2025</span>
-                                </span>
-
-                                <h4 class="title"><a href="blog-details.html">There are many vario ns of passages of</a></h4>
-                            </div>
-                        </div>
-
-                        <!-- single post -->
-                        <div class="ul-blog-sidebar-post ul-footer-post">
-                            <div class="img">
-                                <img src="img/blog-1.jpg" alt="Post Image">
-                            </div>
-
-                            <div class="txt">
-                                <span class="date">
-                                    <span class="icon"><i class="flaticon-calendar"></i></span>
-                                    <span>May 12, 2025</span>
-                                </span>
-
-                                <h4 class="title"><a href="blog-details.html">There are many vario ns of passages of</a></h4>
-                            </div>
-                        </div>
+                        } @empty {
+                            <p class="ul-footer-about-txt">No recent posts yet.</p>
+                        }
                     </div>
                 </div>
 
                 <div class="ul-footer-widget ul-nwsltr-widget">
                     <h3 class="ul-footer-widget-title">Contact Us</h3>
                     <div class="ul-footer-widget-links ul-footer-contact-links">
-                        <a href="mailto:info@example.com"><i class="flaticon-mail"></i> info@example.com</a>
+                        <a href="mailto:info@easygiv.org"><i class="flaticon-mail"></i> info&#64;easygiv.org</a>
                         <a href="tel:123-456-7890"><i class="flaticon-telephone-call"></i> 123-456-7890</a>
                     </div>
-                    <form action="#" class="ul-nwsltr-form">
+                    <form (submit)="preventSubmit($event)" class="ul-nwsltr-form">
                         <div class="top">
                             <input type="email" name="email" id="nwsltr-email" placeholder="Your Email Address" class="ul-nwsltr-input">
-                            <button type="submit"><i class="flaticon-next"></i></button>
+                            <button type="submit" aria-label="Subscribe"><i class="flaticon-next"></i></button>
                         </div>
 
                         <div class="agreement">
                             <label for="nwsltr-agreement" class="ul-checkbox-wrapper">
                                 <input type="checkbox" name="agreement" id="nwsltr-agreement" hidden>
                                 <span class="ul-checkbox"><i class="flaticon-tick"></i></span>
-                                <span class="ul-checkbox-txt">I agree with the <a href="#">Privacy Policy</a></span>
+                                <span class="ul-checkbox-txt">I agree with the <a routerLink="/privacy">Privacy Policy</a></span>
                             </label>
                         </div>
                     </form>
@@ -144,10 +126,11 @@
     <div class="ul-footer-bottom">
         <div class="ul-footer-container">
             <div class="ul-footer-bottom-wrapper">
-                <p class="copyright-txt">&copy;
-                    <span id="footer-copyright-year"></span> Charitics. All rights reserved
-                </p>
-                <div class="ul-footer-bottom-nav"><a href="#">Terms & Conditions</a> <a href="#">Privacy Policy</a></div>
+                <p class="copyright-txt">&copy; {{ year }} Easygiv. All rights reserved</p>
+                <div class="ul-footer-bottom-nav">
+                    <a routerLink="/terms">Terms &amp; Conditions</a>
+                    <a routerLink="/privacy">Privacy Policy</a>
+                </div>
             </div>
         </div>
     </div>

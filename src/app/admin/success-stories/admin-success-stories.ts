@@ -13,6 +13,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ContentStoreService } from '../../core/services/content-store.service';
 import { SuccessStory } from '../../core/models';
 import { RichTextEditorComponent } from '../../shared/components/rich-text-editor/rich-text-editor.component';
+import { ImageUploadComponent } from '../../shared/components/image-upload/image-upload.component';
 import { PkrCurrencyPipe } from '../../shared/pipes/pkr-currency.pipe';
 
 @Component({
@@ -21,7 +22,7 @@ import { PkrCurrencyPipe } from '../../shared/pipes/pkr-currency.pipe';
   imports: [
     CommonModule, FormsModule, ButtonModule, TableModule, DialogModule,
     InputTextModule, TextareaModule, InputNumberModule, ToggleSwitchModule, TagModule, TooltipModule,
-    RichTextEditorComponent, PkrCurrencyPipe,
+    RichTextEditorComponent, ImageUploadComponent, PkrCurrencyPipe,
   ],
   template: `
     <div class="page-header">
@@ -115,9 +116,10 @@ import { PkrCurrencyPipe } from '../../shared/pipes/pkr-currency.pipe';
           <label>Amount raised (PKR)</label>
           <p-inputnumber [(ngModel)]="model.amountRaised" [min]="0" [max]="100000000" styleClass="w-full" inputStyleClass="w-full"></p-inputnumber>
         </div>
-        <div>
-          <label>Cover image URL</label>
-          <input pInputText [(ngModel)]="model.coverImageUrl" style="width: 100%;" placeholder="img/donations-img-1.png or https://..." />
+        <div style="grid-column: 1 / -1;">
+          <label>Cover image</label>
+          <app-image-upload [(ngModel)]="model.coverImageUrl" helpText="Hero image shown at the top of the story page."></app-image-upload>
+          <input pInputText [(ngModel)]="model.coverImageUrl" style="width: 100%; margin-top: 8px;" placeholder="…or paste an image URL" />
         </div>
         <div style="grid-column: 1 / -1;">
           <label>Summary</label>
@@ -126,6 +128,25 @@ import { PkrCurrencyPipe } from '../../shared/pipes/pkr-currency.pipe';
         <div style="grid-column: 1 / -1;">
           <label>Story content</label>
           <app-rich-text-editor [(ngModel)]="model.contentHtml" placeholder="Tell the story of how donations made a difference..."></app-rich-text-editor>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label>Gallery (additional photos)</label>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start;">
+            <app-image-upload [(ngModel)]="newGalleryImage" helpText="Add a photo, then click 'Add to gallery'."></app-image-upload>
+            <p-button label="Add to gallery" icon="pi pi-plus" severity="secondary" [outlined]="true" (onClick)="addGalleryImage()"></p-button>
+          </div>
+          @if (model.galleryUrls?.length) {
+            <div class="gallery-grid">
+              @for (g of model.galleryUrls; track g; let i = $index) {
+                <div class="gallery-tile">
+                  <img [src]="g" alt="" />
+                  <button type="button" class="gallery-remove" (click)="removeGalleryImage(i)" title="Remove">
+                    <i class="pi pi-times"></i>
+                  </button>
+                </div>
+              }
+            </div>
+          }
         </div>
         <div style="grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 14px; background: #f9fafb; border-radius: 10px;">
           <div>
@@ -161,6 +182,27 @@ import { PkrCurrencyPipe } from '../../shared/pipes/pkr-currency.pipe';
     .cover-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .form-grid label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.88rem; }
+    .gallery-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .gallery-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--eg-border, #e5e7eb);
+    }
+    .gallery-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-remove {
+      position: absolute; top: 6px; right: 6px;
+      width: 26px; height: 26px; border-radius: 999px;
+      background: rgba(0,0,0,0.55); color: #fff; border: none;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .gallery-remove:hover { background: rgba(239,68,68,0.85); }
   `],
 })
 export class AdminSuccessStories {
@@ -171,9 +213,19 @@ export class AdminSuccessStories {
   show = false;
   editing = false;
   model: Partial<SuccessStory> = this.blank();
+  newGalleryImage = '';
 
   showDelete = false;
   toDelete: SuccessStory | null = null;
+
+  addGalleryImage() {
+    if (!this.newGalleryImage) return;
+    this.model.galleryUrls = [...(this.model.galleryUrls ?? []), this.newGalleryImage];
+    this.newGalleryImage = '';
+  }
+  removeGalleryImage(i: number) {
+    this.model.galleryUrls = (this.model.galleryUrls ?? []).filter((_, idx) => idx !== i);
+  }
 
   blank(): Partial<SuccessStory> {
     return {

@@ -8,3 +8,4 @@ export * from './notification.model';
 export * from './charity.model';
 export * from './audit-log.model';
 export * from './content.model';
+export * from './extras.model';

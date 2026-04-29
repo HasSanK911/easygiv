@@ -62,23 +62,108 @@ a {
   background: rgba(239, 68, 68, 0.08) !important;
   color: var(--eg-danger) !important;
 }
+/* ----------------------------------------------------------
+   Unified ICON-ONLY button.
+   Every <p-button> with only an icon (header, sidebar, table
+   row actions, dialogs) renders as the same bordered square
+   regardless of severity / [text] / [outlined] flag.
+   ---------------------------------------------------------- */
 .admin-shell .p-button.p-button-icon-only,
-.portal-wrap .p-button.p-button-icon-only {
-  background: transparent !important;
-  border-color: transparent !important;
+.portal-wrap .p-button.p-button-icon-only,
+.p-dialog .p-button.p-button-icon-only,
+.list-toolbar .p-button.p-button-icon-only,
+.row-actions .p-button.p-button-icon-only {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  border: 1px solid var(--eg-border) !important;
   color: var(--eg-text) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+/* Reset PrimeNG's inner icon span so the glyph sits exactly in the middle. */
+.admin-shell .p-button.p-button-icon-only .p-button-icon,
+.portal-wrap .p-button.p-button-icon-only .p-button-icon,
+.p-dialog .p-button.p-button-icon-only .p-button-icon,
+.list-toolbar .p-button.p-button-icon-only .p-button-icon,
+.row-actions .p-button.p-button-icon-only .p-button-icon,
+.admin-shell .p-button.p-button-icon-only > i,
+.portal-wrap .p-button.p-button-icon-only > i,
+.p-dialog .p-button.p-button-icon-only > i,
+.list-toolbar .p-button.p-button-icon-only > i,
+.row-actions .p-button.p-button-icon-only > i {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 1rem !important;
+  line-height: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+/* p-button is itself an Angular component wrapper — make it shrink-to-fit
+   so its child <button> isn't off-centred by extra wrapper padding. */
+.admin-shell p-button.p-element,
+.portal-wrap p-button.p-element,
+.p-dialog p-button.p-element,
+.list-toolbar p-button.p-element,
+.row-actions p-button.p-element {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
 }
 .admin-shell .p-button.p-button-icon-only:hover,
-.portal-wrap .p-button.p-button-icon-only:hover {
-  background: rgba(0,0,0,0.05) !important;
+.portal-wrap .p-button.p-button-icon-only:hover,
+.p-dialog .p-button.p-button-icon-only:hover,
+.list-toolbar .p-button.p-button-icon-only:hover,
+.row-actions .p-button.p-button-icon-only:hover {
+  background: var(--eg-bg) !important;
+  border-color: #d1d5db !important;
+  color: var(--eg-primary) !important;
 }
 .admin-shell .p-button.p-button-icon-only.p-button-danger,
-.portal-wrap .p-button.p-button-icon-only.p-button-danger {
+.portal-wrap .p-button.p-button-icon-only.p-button-danger,
+.row-actions .p-button.p-button-icon-only.p-button-danger {
+  color: var(--eg-danger) !important;
+  border-color: rgba(239,68,68,0.3) !important;
+}
+.admin-shell .p-button.p-button-icon-only.p-button-danger:hover,
+.portal-wrap .p-button.p-button-icon-only.p-button-danger:hover,
+.row-actions .p-button.p-button-icon-only.p-button-danger:hover {
+  background: rgba(239,68,68,0.08) !important;
+  border-color: rgba(239,68,68,0.5) !important;
   color: var(--eg-danger) !important;
 }
-.admin-shell table .p-button.p-button-icon-only {
-  width: 34px; height: 34px; padding: 0;
+
+/* Header icon button — slightly bigger, same shape. */
+.admin-header .hdr-icon-btn .p-button,
+.admin-header p-button.hdr-icon-btn .p-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--eg-border);
+  color: var(--eg-text);
 }
+.admin-header .hdr-icon-btn .p-button:hover {
+  background: var(--eg-bg);
+  border-color: #d1d5db;
+  color: var(--eg-primary);
+}
+
+/* Tighten table row-action button cluster. */
+.row-actions { display: inline-flex; gap: 6px; flex-wrap: nowrap; }
+.row-actions .p-button { width: 36px; height: 36px; padding: 0; }
 
 /* ===========================
    Admin Panel Layout
@@ -91,8 +176,8 @@ a {
 
 .admin-sidebar {
   width: var(--eg-sidebar-w);
-  background: var(--eg-secondary);
-  color: #cdd3df;
+  background: #ffffff;
+  color: var(--eg-text);
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 1000;
@@ -100,6 +185,8 @@ a {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-right: 1px solid var(--eg-border);
+  box-shadow: 0 0 24px rgba(0,0,0,0.04);
 }
 .admin-sidebar.collapsed { width: var(--eg-sidebar-w-collapsed); }
 .admin-sidebar .brand {
@@ -108,8 +195,8 @@ a {
   align-items: center;
   gap: 10px;
   padding: 0 18px;
-  color: #fff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--eg-text);
+  border-bottom: 1px solid var(--eg-border);
   font-weight: 700;
   font-size: 1.1rem;
 }
@@ -124,55 +211,119 @@ a {
   font-weight: 800;
   flex: none;
 }
+.admin-sidebar .brand .brand-logo {
+  width: 100%;
+  max-width: 200px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  flex: none;
+}
+.admin-sidebar.collapsed .brand { padding: 0; justify-content: center; }
+.admin-sidebar.collapsed .brand .brand-logo {
+  width: 44px;
+  height: 44px;
+  max-width: 44px;
+}
+/* The nav is one strict vertical column. flex-wrap is forced to nowrap so
+   nothing can flow into a second column on the right. Sections are wrapped
+   in their own .nav-group block, never as a sibling of <li> inside <ul>. */
 .admin-sidebar .nav {
-  list-style: none;
   margin: 0;
-  padding: 16px 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.18) transparent;
+}
+.admin-sidebar .nav::-webkit-scrollbar { width: 6px; }
+.admin-sidebar .nav::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.16); border-radius: 6px; }
+.admin-sidebar .nav::-webkit-scrollbar-track { background: transparent; }
+
+.admin-sidebar .nav-group {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  flex: 1 1 auto;
-  min-height: 0;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.18) transparent;
+  width: 100%;
+  margin-bottom: 6px;
 }
-.admin-sidebar .nav::-webkit-scrollbar { width: 6px; }
-.admin-sidebar .nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 6px; }
-.admin-sidebar .nav::-webkit-scrollbar-track { background: transparent; }
-.admin-sidebar .nav li { list-style: none; }
+
 .admin-sidebar .nav .section-label {
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #6b7280;
+  color: #9ca3af;
   padding: 14px 12px 6px;
+  width: 100%;
+  box-sizing: border-box;
 }
-.admin-sidebar .nav a {
+
+/* Every row in the sidebar — nav links AND the logout button — uses
+   .nav-item so they all render with identical shape. */
+.admin-sidebar .nav-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
   border-radius: 10px;
-  color: #cdd3df;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--eg-text);
   text-decoration: none;
+  font: inherit;
   font-size: 0.92rem;
-  transition: background 0.15s ease, color 0.15s ease;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.admin-sidebar .nav a i { font-size: 1.05rem; min-width: 18px; }
-.admin-sidebar .nav a:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
-.admin-sidebar .nav a.active {
+.admin-sidebar .nav-item .nav-icon {
+  font-size: 1.05rem;
+  width: 22px;
+  flex: 0 0 22px;
+  text-align: center;
+  display: inline-block;
+}
+.admin-sidebar .nav-item .nav-label {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-sidebar .nav-item:hover {
+  background: var(--eg-bg);
+  color: var(--eg-text);
+}
+.admin-sidebar .nav-item.active {
   background: var(--eg-primary);
   color: #fff;
 }
-.admin-sidebar.collapsed .nav a span,
+.admin-sidebar .nav-item.active .nav-icon { color: #fff; }
+
+/* Collapsed state — items become icon-only but stay centred & uniform. */
+.admin-sidebar.collapsed .nav-item .nav-label,
 .admin-sidebar.collapsed .brand .brand-text,
 .admin-sidebar.collapsed .nav .section-label { display: none; }
-.admin-sidebar.collapsed .nav a { justify-content: center; }
+.admin-sidebar.collapsed .nav-item {
+  justify-content: center;
+  gap: 0;
+  padding: 10px 0;
+}
+.admin-sidebar.collapsed .nav-item .nav-icon { width: auto; flex: none; }
 
 .admin-sidebar .sidebar-footer {
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--eg-border);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -181,34 +332,24 @@ a {
 }
 .admin-sidebar .sidebar-footer .who {
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--eg-muted);
   padding: 0 6px;
 }
-.admin-sidebar .sidebar-footer .who strong { color: #fff; display: block; }
+.admin-sidebar .sidebar-footer .who strong { color: var(--eg-text); display: block; }
+/* Sign-out shares .nav-item shape — only the visible border + danger
+   hover are added here. */
 .admin-sidebar .sidebar-footer .logout-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #f3f4f6;
-  cursor: pointer;
-  font: inherit;
-  width: 100%;
-  text-align: left;
-  transition: background 0.15s ease, color 0.15s ease;
+  border-color: var(--eg-border);
 }
 .admin-sidebar .sidebar-footer .logout-btn:hover {
-  background: rgba(239,68,68,0.12);
-  color: #ffb4b4;
-  border-color: rgba(239,68,68,0.5);
+  background: rgba(239,68,68,0.08);
+  color: var(--eg-danger);
+  border-color: rgba(239,68,68,0.4);
 }
-.admin-sidebar .sidebar-footer .logout-btn i { font-size: 1.05rem; min-width: 18px; }
 .admin-sidebar.collapsed .sidebar-footer .who { display: none; }
-.admin-sidebar.collapsed .sidebar-footer .logout-btn { justify-content: center; }
-.admin-sidebar.collapsed .sidebar-footer .logout-btn span { display: none; }
+.admin-sidebar.collapsed .sidebar-footer .logout-btn { justify-content: center; padding: 10px 0; }
+.admin-sidebar.collapsed .sidebar-footer .logout-btn .nav-label { display: none; }
+.admin-sidebar.collapsed .sidebar-footer .logout-btn .nav-icon { width: auto; flex: none; }
 
 .admin-content {
   margin-left: var(--eg-sidebar-w);
@@ -304,24 +445,75 @@ a {
 .eg-card .p-toggleswitch { display: inline-block; }
 .eg-card .p-button { font: inherit; }
 
+/* Dashboard KPI cards — single row on desktop (4 columns),
+   responsive to 2 columns on tablet, 1 column on mobile. */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 22px;
+}
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+}
+
+/* Dashboard chart row — line chart 2/3, donut 1/3 on desktop;
+   stacks on tablet. min-width:0 lets the chart container shrink
+   inside the grid column instead of overflowing. */
+.dashboard-charts {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 18px;
+}
+.dashboard-charts .chart-card { min-width: 0; }
+.dashboard-charts .chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  min-width: 0;
+}
+.dashboard-charts .chart-wrap > p-chart,
+.dashboard-charts .chart-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  display: block;
+}
+@media (max-width: 1100px) {
+  .dashboard-charts { grid-template-columns: 1fr; }
 }
 .kpi-card {
   background: #fff;
   border: 1px solid var(--eg-border);
   border-radius: 14px;
-  padding: 18px;
+  padding: 14px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  min-width: 0;          /* allow children to shrink inside the grid track */
+}
+.kpi-card > div:last-child { min-width: 0; flex: 1 1 auto; }
+.kpi-card .label {
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.25;
+}
+.kpi-card .value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .kpi-card .icon {
-  width: 50px; height: 50px; border-radius: 12px; display: grid; place-items: center;
-  font-size: 1.4rem; color: #fff;
+  width: 42px; height: 42px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; color: #fff;
+  flex: none;
   background: linear-gradient(135deg, var(--eg-primary), var(--eg-primary-dark));
 }
 .kpi-card .icon.success { background: linear-gradient(135deg, #34d399, #10b981); }
@@ -427,6 +619,10 @@ a {
   font-weight: 700; font-size: 1.1rem; color: var(--eg-text);
   flex: none;
 }
+.portal-wrap .portal-brand .brand-logo {
+  width: 100%; max-width: 180px; height: 44px; object-fit: contain;
+  flex: none; display: block;
+}
 .portal-wrap .portal-brand .logo-mark {
   width: 36px; height: 36px; border-radius: 10px; background: var(--eg-primary);
   display: grid; place-items: center; color: #fff; font-weight: 800; flex: none;
@@ -529,6 +725,118 @@ a {
 .request-card h4 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--eg-text); }
 .request-card .meta { font-size: 0.8rem; color: var(--eg-muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .request-card .amounts { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--eg-muted); }
+
+/* ===========================
+   Cross-cutting consistency
+   =========================== */
+
+/* Status badges/tags must stay on a single line and be self-contained pills.
+   Applies to PrimeNG p-tag and to our app-status-badge component. */
+.p-tag,
+app-status-badge .status-badge {
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.2;
+}
+
+/* (icon-only row-action buttons are styled by the unified rule above.) */
+
+/* Page-header button row should be inline + same-height across screens. */
+.page-header .p-button {
+  height: 38px;
+}
+
+/* Solid primary button = the canonical CTA. */
+.eg-btn-primary, .p-button.p-button-primary {
+  background: var(--eg-primary) !important;
+  color: #fff !important;
+  border: 1px solid var(--eg-primary) !important;
+  height: 38px !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.eg-btn-primary:hover, .p-button.p-button-primary:hover {
+  background: var(--eg-primary-dark) !important;
+  border-color: var(--eg-primary-dark) !important;
+}
+
+/* Outlined "secondary" button = the canonical companion. */
+.p-button.p-button-outlined {
+  height: 38px !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  background: #fff !important;
+  border: 1px solid var(--eg-border) !important;
+  color: var(--eg-text) !important;
+}
+.p-button.p-button-outlined:hover {
+  background: var(--eg-bg) !important;
+  border-color: #d1d5db !important;
+}
+.p-button.p-button-outlined.p-button-danger {
+  border-color: rgba(239,68,68,0.5) !important;
+  color: var(--eg-danger) !important;
+}
+
+/* Labelled text/secondary buttons (e.g. dialog "Cancel") get the same
+   outlined treatment so every visible button has a real, consistent shape. */
+.admin-shell .p-button:not(.p-button-icon-only):not(.p-button-primary):not(.p-button-outlined),
+.portal-wrap .p-button:not(.p-button-icon-only):not(.p-button-primary):not(.p-button-outlined),
+.p-dialog .p-button:not(.p-button-icon-only):not(.p-button-primary):not(.p-button-outlined) {
+  height: 38px !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  background: #fff !important;
+  border: 1px solid var(--eg-border) !important;
+  color: var(--eg-text) !important;
+}
+.admin-shell .p-button:not(.p-button-icon-only):not(.p-button-primary):not(.p-button-outlined):hover,
+.portal-wrap .p-button:not(.p-button-icon-only):not(.p-button-primary):not(.p-button-outlined):hover,
+.p-dialog .p-button:not(.p-button-icon-only):not(.p-button-primary):not(.p-button-outlined):hover {
+  background: var(--eg-bg) !important;
+  border-color: #d1d5db !important;
+}
+.admin-shell .p-button.p-button-danger:not(.p-button-icon-only):not(.p-button-outlined),
+.portal-wrap .p-button.p-button-danger:not(.p-button-icon-only):not(.p-button-outlined),
+.p-dialog .p-button.p-button-danger:not(.p-button-icon-only):not(.p-button-outlined) {
+  background: var(--eg-danger) !important;
+  border-color: var(--eg-danger) !important;
+  color: #fff !important;
+}
+.admin-shell .p-button.p-button-success:not(.p-button-icon-only):not(.p-button-outlined),
+.portal-wrap .p-button.p-button-success:not(.p-button-icon-only):not(.p-button-outlined) {
+  background: var(--eg-success) !important;
+  border-color: var(--eg-success) !important;
+  color: #fff !important;
+}
+
+/* Dialog footer: standardized spacing + Save on the right. */
+.p-dialog .p-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--eg-border);
+}
+
+/* Multi-select looks aligned with single select */
+.p-multiselect, .p-select {
+  border-radius: 8px !important;
+}
+
+/* Improve table density (avoid row-action wrap) */
+.p-datatable .p-datatable-tbody > tr > td { vertical-align: middle; }
+
+/* Generic empty state used by lists. */
+.eg-empty {
+  text-align: center;
+  padding: 30px 12px;
+  color: var(--eg-muted);
+}
+.eg-empty i { font-size: 2rem; color: #d1d5db; display: block; margin-bottom: 8px; }
+
 .request-card .amounts strong { color: var(--eg-text); }
 .request-card .actions { display: flex; justify-content: space-between; align-items: center; }
 
@@ -536,4 +844,142 @@ a {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 18px;
+}
+
+/* =====================================================================
+   RESPONSIVE LAYER
+   Single source of truth for breakpoint behaviour. The rest of the file
+   is desktop-first; this block adapts every page (header, forms, lists,
+   dashboard) to tablet (≤992px) and mobile (≤600px).
+   ===================================================================== */
+
+/* ----- Tablet (≤992px) ----- */
+@media (max-width: 992px) {
+  /* Tighter content padding so cards aren't crushed by the chrome */
+  .admin-main { padding: 18px 16px; }
+  .portal-wrap .portal-content { padding: 18px 16px; }
+
+  /* Inline 2-column grids (used heavily in profile / donate / dashboard
+     row layouts) collapse to single column. Catches every common shape. */
+  [style*="grid-template-columns: 1fr 1fr"],
+  [style*="grid-template-columns:1fr 1fr"],
+  [style*="grid-template-columns: 2fr 1fr"],
+  [style*="grid-template-columns:2fr 1fr"],
+  [style*="grid-template-columns: 1fr 2fr"],
+  [style*="grid-template-columns:1fr 2fr"],
+  [style*="grid-template-columns: 320px 1fr"],
+  [style*="grid-template-columns:320px 1fr"],
+  [style*="grid-template-columns: 260px 1fr"],
+  [style*="grid-template-columns:260px 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Class-based 2-column form grids used by shared components and admin
+     dialogs (charity, team, blog, story, event, profile, beneficiary). */
+  .form-grid,
+  .bank-grid,
+  .kv {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Page-header keeps action button beside the title where there's room,
+     but on tablet aligns to top so a long title doesn't push it off-row. */
+  .page-header { align-items: flex-start; }
+
+  /* Dialog defaults to a sensible max width on tablet (component-level
+     [style.width] is overridden so it never overflows the viewport). */
+  .p-dialog { max-width: 92vw !important; }
+
+  /* Admin sidebar is already mobile-overlayed at this breakpoint —
+     ensure the content area can use the freed width. */
+  .admin-content { margin-left: 0 !important; }
+  .admin-shell.collapsed .admin-content { margin-left: 0 !important; }
+}
+
+/* ----- Phone (≤600px) ----- */
+@media (max-width: 600px) {
+  /* Even tighter padding */
+  .admin-main { padding: 14px 10px; }
+  .portal-wrap .portal-content { padding: 14px 10px; }
+
+  /* All page headers stack: title above, action button below, full-width */
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .page-header > div { width: 100%; }
+  .page-header .p-button,
+  .page-header p-button {
+    width: 100%;
+  }
+  .page-header h1 { font-size: 1.2rem; }
+
+  /* Force any 3-column inline grid to 1 column on phone */
+  [style*="grid-template-columns: 1fr 1fr 1fr"],
+  [style*="grid-template-columns:1fr 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Story detail's impact card stacks */
+  .impact-card { grid-template-columns: 1fr !important; }
+
+  /* List toolbar wraps tighter — search becomes full-width row,
+     filters + export buttons share the next row. */
+  .list-toolbar .lt-left,
+  .list-toolbar .lt-right {
+    width: 100%;
+  }
+  .list-toolbar .lt-search { max-width: none; flex: 1 1 100%; }
+
+  /* Donor donate quick-amount pills shrink */
+  .request-card .actions { flex-direction: column; align-items: stretch; gap: 8px; }
+  .request-card .actions .p-button { width: 100%; }
+
+  /* Charts shorten on phone so the page doesn't scroll forever */
+  .dashboard-charts .chart-wrap { height: 220px; }
+
+  /* Dialogs become near full-width on phone */
+  .p-dialog {
+    max-width: 96vw !important;
+    width: 96vw !important;
+    margin: 0 !important;
+  }
+  .p-dialog .p-dialog-content { padding: 14px 16px !important; }
+  .p-dialog .p-dialog-footer { flex-direction: column; align-items: stretch; }
+  .p-dialog .p-dialog-footer .p-button,
+  .p-dialog .p-dialog-footer p-button { width: 100%; }
+
+  /* Admin header tightens — only show the avatar (initials), drop the
+     name + role chip text so the header bar still fits at narrow widths. */
+  .admin-header { padding: 0 12px; }
+  .admin-header .header-title { font-size: 0.95rem; }
+  .admin-header .left .muted { display: none; }
+  .admin-header .right { gap: 8px; }
+  .admin-header .user-chip > div,
+  .admin-header .user-chip > i { display: none; }
+  .admin-header .user-chip { padding: 4px; }
+
+  /* PrimeNG datatable row actions stay clickable but stack so they don't
+     spill out of the row on phone. */
+  .row-actions { flex-wrap: wrap; }
+
+  /* Auth panel padding tightens (the form wrapper already stacks at 992px) */
+  .auth-shell .form-wrap { padding: 28px 18px; }
+
+  /* Tables: PrimeNG already provides horizontal scroll via responsiveLayout,
+     just make sure the wrapper doesn't double-scroll. */
+  .eg-card .p-datatable-wrapper,
+  .eg-card .p-datatable-table-container { overflow-x: auto; }
+
+  /* Beneficiary registration step pills: shorter labels on phone */
+  .auth-shell .form-wrap h1 { font-size: 1.4rem; }
+}
+
+/* ----- Tiny phone (≤420px) ----- */
+@media (max-width: 420px) {
+  /* Drop the page-title's date / breadcrumb to save vertical space */
+  .page-header .crumbs { display: none; }
+  /* Admin header logo becomes optional */
+  .admin-header .header-title { font-size: 0.9rem; }
 }

@@ -767,7 +767,308 @@ The admin sidebar groups (defined in `admin/shared/admin-permissions.ts`) are: *
 
 ### 22.8 Things to NOT do
 - Don't add `<app-header>` or `<app-footer>` to anything under `app/donor/`, `app/beneficiary/`, or `app/admin/` — those panels render their own shells.
-- Don't add a duplicate "Sign out" button in donor/beneficiary/admin page bodies — logout is in the sidebar of each shell. (The previous "Sign out" on the beneficiary profile page was removed for this reason.)
+- Don't add a duplicate "Sign out" button in donor/beneficiary/admin page bodies — logout is in the sidebar of each shell.
 - Don't broaden `.p-button-secondary` styling — see §22.2.
-- Don't create new admin tables that use solid `severity="secondary"` buttons for row actions; use `[text]="true"` (or `[outlined]="true"`) so they render as subtle icon buttons.
 - Don't store rich-text content as anything other than HTML; the editor + the `[innerHTML]` rendering on the public site assume HTML.
+
+---
+
+## 23. Backend extensions (added in this iteration)
+
+The frontend grew faster than the API spec. These are the contracts the SPA already assumes — implement them in Laravel before swapping the localStorage stores out.
+
+### 23.1 New tables
+
+| Table | Columns | Notes |
+| --- | --- | --- |
+| **`events`** | `id`, `title`, `slug` (unique), `description` (VARCHAR 240), `content_html` (LONGTEXT), `city`, `venue`, `starts_at` (DATETIME), `ends_at` (DATETIME nullable), `cover_image_url`, `register_url`, `is_published`, `created_by` (FK users.id), timestamps | Powers `/events` and `/events/:slug` on the public site. |
+| **`faq_items`** | `id`, `question`, `answer` (TEXT), `category`, `sort_order`, `is_published`, timestamps | Public `/faq` groups by `category`. |
+| **`testimonials`** | `id`, `author_name`, `author_role`, `quote` (VARCHAR 320), `rating` (TINYINT 1–5), `photo_url`, `sort_order`, `is_published`, timestamps | Surfaced on home / about pages. |
+| **`content_categories`** | `id`, `name`, `slug` (unique with `scope`), `scope` ENUM(`blog`,`success_story`), `is_active` | Tags that show up in the blog/story admin and on public listings. |
+| **`policy_documents`** | `key` (PK, ENUM `privacy`/`terms`), `title`, `content_html` (LONGTEXT), updated_at | Single-row-per-key. The key is the natural primary. |
+| **`bank_accounts`** | `id`, `user_id` (FK users.id), `account_title`, `bank_name`, `branch_code`, `account_number`, `iban`, `swift_code`, `status` ENUM(`unverified`,`pending`,`verified`,`rejected`), `verified_by` (FK users.id), `verified_at`, `rejection_reason`, timestamps | One row per user; super-admin verifies. Used by donor (refunds), beneficiary (disbursement), and the platform itself (admin profile records the Easygiv operating account). |
+| **`donation_proofs`** | `id`, `donation_id` (FK donations.id), `channel` ENUM(`easypaisa`,`jazzcash`,`bank`,`other`), `wallet_number`, `reference`, `screenshot_url`, `status` ENUM(`pending`,`confirmed`,`rejected`), `reviewed_by`, `reviewed_at`, timestamps | Holds the screenshot + transaction reference for any donation submitted via the "Other" payment method. Finance Admin confirms before the donation flips to `completed`. |
+
+### 23.2 User extras
+
+Add three nullable columns to `users` (or split them into a one-to-one `user_profiles` table — your call):
+
+- `address` VARCHAR(300)
+- `city` VARCHAR(80)
+- `social_links` JSON — keys: `facebook`, `twitter`, `instagram`, `linkedin`, `youtube`, `whatsapp`. The SPA's `UserStoreService` and the donor/beneficiary/super-admin profile pages already read/write this exact shape.
+
+`donations` gains:
+- `proof_id` BIGINT UNSIGNED nullable, FK -> `donation_proofs.id`. Set when the donation was created via the "Other" channel.
+
+### 23.3 New / updated endpoints
+
+Public:
+- `GET /events`, `GET /events/{idOrSlug}` — published only.
+- `GET /faq` — published only, sorted by `sort_order`.
+- `GET /testimonials` — published only, sorted by `sort_order`.
+- `GET /policies/{key}` where `key` ∈ `privacy`, `terms`.
+- `GET /content-categories?scope=blog|success_story` — active only.
+
+Admin (`auth:sanctum + role:admin`, super only unless noted):
+- `GET / POST / PUT / DELETE /admin/events`
+- `GET / POST / PUT / DELETE /admin/faq`
+- `GET / POST / PUT / DELETE /admin/testimonials`
+- `GET / POST / PUT / DELETE /admin/content-categories`
+- `GET /admin/policies`, `PUT /admin/policies/{key}` — edits the single policy doc.
+- `GET /admin/profile` — admin's own profile (any admin level), `PUT /admin/profile` — same.
+- `GET /admin/bank-accounts?status=pending` — finance + super; `PATCH /admin/bank-accounts/{id}/verify`, `PATCH /admin/bank-accounts/{id}/reject` (with `reason`).
+- `GET /admin/donations/proofs?status=pending` — finance + super; `PATCH /admin/donations/{id}/confirm-proof` flips `donations.status` to `completed`.
+
+Donor:
+- `POST /auth/change-password` — `currentPassword`, `newPassword` (min 8), `passwordConfirmation`.
+- `POST /donations` (existing) — when `paymentMethod=other`, also requires `channel`, `walletNumber` (if EasyPaisa/JazzCash), `reference`, `screenshot` (multipart). Donation enters `pending` status with a linked `donation_proofs` row.
+
+Donor + Beneficiary + Admin:
+- `GET /me/bank-account`, `PUT /me/bank-account` — the user's own bank record. PUT resets `status` to `pending` and clears `verified_at`/`rejected_*` so it goes back to the verification queue.
+
+### 23.4 Donation flow updates
+
+The donor donate page (`donor/donate/donor-donate.ts`) now offers exactly **three** top-level methods:
+
+1. **Stripe (Credit/Debit Card)** — backend creates a PaymentIntent and returns `clientSecret` as before. Frontend opens a "Redirecting to Stripe…" dialog while it forwards. Donation row goes `pending → completed` on the Stripe webhook.
+2. **PayPal** — frontend shows a "Coming soon" dialog and never submits. The backend should still accept `paymentMethod=paypal` once integrated.
+3. **Other (manual transfer)** — frontend forces the donor to pick an `otherChannel` (`easypaisa` / `jazzcash` / `bank`), enter a `reference`, optionally a `walletNumber` (for the wallet channels), and **upload a screenshot**. The backend creates a `donations` row in `pending` + a `donation_proofs` row with `status=pending`. Finance Admin confirms via `PATCH /admin/donations/{id}/confirm-proof`.
+
+Validation already enforced client-side (mirror it in `CreateDonationRequest` Form Request):
+- `paymentMethod` ∈ `stripe`, `paypal`, `other`.
+- `otherChannel` required when `paymentMethod=other` ∈ `easypaisa`, `jazzcash`, `bank`.
+- `walletNumber` required if `otherChannel ∈ easypaisa,jazzcash` — `^03\d{9}$`.
+- `reference` required when `paymentMethod=other`.
+- `screenshot` required when `paymentMethod=other` — image file ≤ 5 MB.
+
+### 23.5 Receipt generation
+
+The donor donations page renders receipts client-side via a styled popup window + `window.print()` — no server PDF needed for the demo. **For production**, expose `GET /donations/{id}/receipt.pdf` that returns a server-rendered receipt (DomPDF / Browsershot / Snappy) with the same fields the client builds in `shared/utils/receipt.ts`: `receiptNumber` (`EG-` + zero-padded id), donor name (or "Anonymous"), donor email, payment method label, payment reference, request title, beneficiary name, amount in PKR, message, donation timestamp.
+
+---
+
+## 24. Frontend round 2 — UI standardisation
+
+Round 1 (§22) wired the data. Round 2 standardised the look. Don't roll these back.
+
+### 24.1 Button system
+
+Three canonical variants, enforced in `src/styles.css`:
+
+| Variant | Use it for | How to write it |
+| --- | --- | --- |
+| **Filled primary (orange)** | Page CTA, dialog "Save", "Donate now" | `<p-button styleClass="p-button-primary" …>` |
+| **Outlined secondary (white + border)** | Cancel, "Back", "Close", non-CTA actions | `<p-button severity="secondary" [outlined]="true" …>` |
+| **Outlined icon-only (square 36×36)** | Row actions (view/edit/delete), header icons (toggle/search/bell), toolbar exports | `<p-button icon="pi pi-…" />` (any severity is fine; the global rule re-shapes it) |
+
+The global rules in `src/styles.css`:
+- `.p-button.p-button-primary` — height 38, radius 10, weight 600, orange bg.
+- `.p-button.p-button-outlined` — height 38, radius 10, weight 600, white bg + border.
+- Any labelled `[text]` button inside `.admin-shell` / `.portal-wrap` / `.p-dialog` is **forced** to render as outlined-secondary so dialogs don't ship with bare "ghost" Cancel buttons.
+- Any icon-only button inside the same scopes is **forced** to a 36×36 bordered square (40×40 inside `.admin-header .hdr-icon-btn`).
+- Danger variants (`.p-button-danger`) inherit the same shape with red border / text.
+
+The admin header's previously-bare `<button class="toggle-btn">` was replaced with a real `<p-button>` so it inherits the icon-button style.
+
+### 24.2 Status badges (single-line)
+
+Global rule on `.p-tag` and `app-status-badge .status-badge`:
+```css
+white-space: nowrap !important;
+display: inline-flex !important;
+align-items: center;
+gap: 6px;
+line-height: 1.2;
+```
+Don't override per-page — it's intentional that they never wrap.
+
+### 24.3 Dashboard KPI grid
+
+`.kpi-grid` is **forced** to 4 columns on desktop (≥1100 px), 2 columns ≥600 px, 1 column below. Don't switch back to `auto-fit minmax` — the user explicitly wanted them on one row.
+
+### 24.4 Light admin sidebar
+
+The admin sidebar is now white-on-light to match the donor/beneficiary portals. The collapsed-state and footer logout button still work; if you re-introduce dark mode, set the same overrides on a wrapper class (e.g. `.admin-sidebar.theme-dark`) instead of changing the base.
+
+### 24.5 Shared components added in round 2
+
+| Component | Path | Used by |
+| --- | --- | --- |
+| `ListToolbarComponent` | `shared/components/list-toolbar/*` | Donor donations, Beneficiary my-requests, Admin events / FAQ / testimonials. Provides search input + per-list filters + PDF/Excel/CSV/Print export buttons. |
+| `ImageUploadComponent` | `shared/components/image-upload/*` | Charity logo, team photo, event cover, story cover + gallery, testimonial photo, profile avatars. Implements `ControlValueAccessor` so it slots into reactive forms. Bound value is a string URL (or base64 data URL after the user picks a file). |
+| `BankDetailsComponent` | `shared/components/bank-details/*` | Donor / beneficiary / super-admin profiles. Inputs: `[value]` and `[showAdminControls]`. Outputs: `(save)` and `(statusChange)`. Status pill colours: `unverified=secondary`, `pending=warn`, `verified=success`, `rejected=danger`. |
+
+### 24.6 Export utilities (`shared/utils/export-utils.ts`)
+
+Zero-deps. Each list page passes a `columns: ExportColumn[]` array (header + field/getter):
+- `exportToCsv(filename, rows, columns)` — RFC 4180 with BOM.
+- `exportToExcel(filename, rows, columns)` — HTML-table with `.xls` extension; opens natively in Excel.
+- `exportToPdf(title, rows, columns)` / `printList(...)` — open a styled HTML report in a popup and trigger `window.print()`.
+
+Don't reach for `xlsx` / `jsPDF` packages unless we need real cell formatting or layouts — these helpers cover all current needs.
+
+### 24.7 Receipt utility (`shared/utils/receipt.ts`)
+
+Same pattern as export-utils — `downloadDonationReceipt(input)` opens a styled popup with the receipt and auto-prints. Server-side PDF generation should later replace this for archival; until then, this keeps "save as PDF" usable from any browser.
+
+### 24.8 Admin page inventory (added or updated)
+
+| Page | Path | Notes |
+| --- | --- | --- |
+| Events | `/admin/events` | Full CRUD with rich-text body, cover upload, list toolbar, exports. |
+| FAQ | `/admin/faq` | CRUD with sort order; categorised on the public side. |
+| Testimonials | `/admin/testimonials` | Avatar upload + 1–5 star rating. |
+| Blog/Story Categories | `/admin/content-categories` | Tagged with `scope` (`blog` or `success_story`). |
+| Privacy & Terms | `/admin/policies` | Tabbed editor (rich text) writing to `policy_documents` rows. |
+| Admin profile | `/admin/profile` | Visible to all admin levels. Editable email/phone/address/city/social + bank account. |
+| Charity directory | `/admin/charities` | Now with logo upload + preview thumbnails in the list. |
+| Team members | `/admin/team` | Photo upload + preview thumbnails. |
+| Beneficiary My Requests | `/beneficiary/my-requests` | Now has a View dialog (modal) showing image, badges, KV grid, progress bar — plus list-toolbar exports. |
+
+Public-side new pages: `/events`, `/events/:slug`, `/faq`, `/privacy`, `/terms`, plus the existing `/success-stories[/:slug]` got a gallery section + impact-card.
+
+### 24.9 Donor change-password
+
+`/donor/change-password` — separate page (not a dialog) so it gets a clean URL for sharing. Linked from the donor sidebar and from the profile page. Uses PrimeNG `<p-password>` with the strength meter on the new-password field. Group-level validator enforces `newPassword === confirmPassword`. Backend should expose `POST /auth/change-password` with the same fields.
+
+### 24.10 What still requires user action
+
+- **Logo background remover** (item #1 from the round-2 task list): cannot be run from a code agent. User uploads `easygiv_logo.png` to remove.bg (or runs ImageMagick locally) and replaces `public/img/easygiv_logo.png` with the transparent version. The header / footer references to it stay the same.
+
+---
+
+## 25. Frontend round 3 — Polish & wiring
+
+This round was about gluing the chrome together: making every nav link land somewhere real, fixing seed data so images actually render, and adding a comprehensive responsive layer so the SPA works on mobile / tablet / desktop. Don't roll these back.
+
+### 25.1 Sidebar HTML rebuilt
+
+The admin sidebar previously rendered a `<ul>` with a mix of `<div class="section-label">` and `<li>` siblings. That is invalid HTML — `<ul>` may only contain `<li>` — and the browser's parser-error recovery was reparenting the section labels and pushing trailing `<li>` items into a **second flex column** on the right edge of the sidebar (a stack of orphan icons). The fix:
+
+- `<ul class="nav">` → `<nav class="nav">`.
+- Each section is wrapped in its own `<div class="nav-group">` containing the section label + its `<a class="nav-item">` children.
+- Every interactive row (nav links + the Sign-out button) uses the same `.nav-item` class with `width: 100%; min-height: 42px; flex-direction: row; gap: 12px; box-sizing: border-box`. Fixed 22 px icon column, fluid label.
+- `.nav` is locked to `flex-direction: column; flex-wrap: nowrap; align-items: stretch; overflow-y: auto`. Nothing can flow into a second column anymore — overflow scrolls the existing column instead.
+
+If you re-introduce nav grouping, **don't** put non-`<li>` children directly inside a `<ul>`. Keep the `<div class="nav-group">` wrapper.
+
+### 25.2 Brand logo replaces the orange "E" badge
+
+- All three sidebars (admin, donor portal, beneficiary portal) now render `<img src="img/easygiv_logo.png" class="brand-logo">` instead of the placeholder `<span class="logo-mark">E</span>`.
+- `.admin-sidebar .brand .brand-logo` is `width: 100%; max-width: 200px; height: 48px; object-fit: contain` when expanded; clamps to 44×44 when collapsed.
+- `.portal-wrap .portal-brand .brand-logo` is `width: 100%; max-width: 180px; height: 44px; object-fit: contain`.
+- The legacy `.logo-mark` rule is preserved as a fallback in case anywhere still references it.
+
+### 25.3 Dashboard
+
+- KPI grid stayed as **`repeat(4, minmax(0, 1fr))` → `repeat(2, …)` ≤1100 px → `1fr` ≤600 px**. We tried `grid-auto-flow: column; overflow-x: auto` for "all in one row" and rolled it back — it's not responsive enough.
+- Super-admin dashboard now shows exactly 4 top-line KPIs (Total funds raised, Funds raised this month, Total donors, Active beneficiaries). The pending-counts cards were removed; those queues already live as tables further down the page.
+- Chart row is now `<div class="dashboard-charts">` with `grid-template-columns: 2fr 1fr` collapsing to `1fr` ≤1100 px. Each chart is wrapped in `<div class="chart-wrap">` (`position: relative; width: 100%; height: 280px; min-width: 0`) and the underlying `<p-chart>` + `<canvas>` are forced to `width: 100% !important; height: 100% !important`.
+- Both `donutOptions` and `trendOptions` set `responsive: true; maintainAspectRatio: false`. Without `maintainAspectRatio: false`, Chart.js renders at its intrinsic aspect ratio and pushes past the column edge. **Don't drop these flags** when adding new charts.
+
+### 25.4 Button system — final polish
+
+The unified icon-button rule from §24.1 was tightened so the glyph centres exactly:
+
+```css
+.admin-shell .p-button.p-button-icon-only,
+.portal-wrap .p-button.p-button-icon-only,
+.p-dialog   .p-button.p-button-icon-only,
+.list-toolbar .p-button.p-button-icon-only,
+.row-actions  .p-button.p-button-icon-only {
+  width: 36px !important; height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important; justify-content: center !important;
+  line-height: 1 !important;
+}
+/* The inner span PrimeNG injects has its own margin/padding — reset it */
+…  .p-button.p-button-icon-only .p-button-icon,
+…  .p-button.p-button-icon-only > i {
+  margin: 0 !important; padding: 0 !important;
+  font-size: 1rem !important; line-height: 1 !important;
+  width: auto !important; height: auto !important;
+  display: inline-flex !important;
+  align-items: center !important; justify-content: center !important;
+}
+/* The Angular wrapper element shouldn't add wrapper height */
+… p-button.p-element { display: inline-flex; line-height: 0; }
+```
+
+The header "toggle / search / bell" buttons inside `.admin-header .hdr-icon-btn` get the same treatment at 40×40.
+
+### 25.5 Comprehensive responsive layer
+
+Single source of truth for breakpoints now lives at the bottom of `src/styles.css`:
+
+- **Tablet ≤ 992 px** — content padding shrinks; **every** inline 2-column grid (`1fr 1fr`, `2fr 1fr`, `1fr 2fr`, `320px 1fr`, `260px 1fr`) and class-based grid (`.form-grid`, `.bank-grid`, `.kv`) collapses to one column via `[style*="grid-template-columns: …"]` selectors. Dialogs cap at 92 vw.
+- **Phone ≤ 600 px** — page headers stack (title block + full-width action button), 3-column inline grids collapse to 1, list-toolbar wraps so search becomes its own row, charts shorten to 220 px, dialogs become 96 vw with full-width footer buttons, admin header tightens (only the avatar shows on the right; user-name hides), KPI cards drop to 1 column.
+- **Tiny ≤ 420 px** — breadcrumb crumbs hide to recover vertical space, header title shrinks.
+
+The `[style*="grid-template-columns: …"]` selectors mean new pages inherit the responsive behaviour as long as you keep using those familiar inline grid shapes. Class-based grids should be added to the `.form-grid, .bank-grid, .kv` rule when introduced.
+
+### 25.6 Admin header — search + notifications now wired
+
+The header's previously-decorative search and bell icons are now functional:
+
+**Search dialog** (`<p-dialog>`, 640 px):
+- Live search across donation requests (title/description/beneficiary/city), beneficiaries (name/CNIC/phone/city), and users (name/email/phone/role).
+- Results grouped by type, capped at 30, each row routes to the relevant admin page on click (`/admin/request-review`, `/admin/beneficiary-approvals`, `/admin/users`).
+- Loads data lazily on first open from `MockDataService.getRequests / getBeneficiaries / getUsers`.
+
+**Notifications popover** (`<p-popover>`, 380 px):
+- Bell badge shows the **real** unread count derived from `notifications().filter(n => !n.isRead).length` and disappears when zero.
+- Each notification has an icon (per type — beneficiary/request/donation/disbursement), title, body, relative timestamp ("just now", "5 min ago", "3 days ago"), and an orange dot if unread.
+- Click marks-as-read AND routes to the relevant page (e.g. request notifications open `/admin/request-review` with `?requestId=…` if data carries it).
+- "Mark all as read" header link, "View all notifications" footer link.
+
+When the Laravel API ships, replace `MockDataService.getNotifications` with `GET /notifications?recipient=admin` and have `markAllRead()` POST to `/admin/notifications/read-all`.
+
+### 25.7 Admin header user-menu wiring
+
+`menuItems` in `admin-header.ts` now have real `command` handlers — previously they did nothing. The menu opens "My Profile" → `/admin/profile`, then a separator, then "Sign out" → `auth.logout()`. (The user reduced the menu from three to two items + separator + sign out; that edit was kept.)
+
+### 25.8 Home page wired to dynamic data
+
+The hardcoded swiper slides and event cards on `/home` were placeholder HTML pointing at dead static URLs (`donation-details.html`, `event-details.html`, `donations.html`). Replaced with `@for` loops:
+
+- **Donations slider** (`@for (d of donations(); track d.id)`) — pulled from `MockDataService.getRequests()` filtered to `active / partially_funded / fully_funded`. Title and "Donate now" both `[routerLink]="['/request', d.id]"`.
+- **Events grid** (`@for (e of events(); track e.id)`) — pulled from `ContentStoreService.publishedEvents().slice(0, 4)`. Title + "Event Details" both `[routerLink]="['/events', e.slug]"`. "Explore More" header CTA goes to `/events`.
+- Banner "Make Donation" CTA now routes to `/browse`.
+- Each card image gets `(error)="onCardImgError($event)"` — falls back to `donation-1.jpg`, hides the element if even that fails.
+
+### 25.9 Seed image paths fixed
+
+The seeds in `MockDataService.requests` and `ContentStoreService` referenced files that **don't exist** in `public/img/` (`donations-img-1.png` … `donations-img-5.png`). Real assets are `donation-1.jpg` … `donation-4.jpg`, `event-img.jpg`, `event-details.jpg`, `donation-details-img.jpg`. All seed image paths were corrected.
+
+Important: localStorage keys in `ContentStoreService` were **bumped from `*` to `*_v2`** (`easygiv_blogs_v2`, `easygiv_stories_v2`, `easygiv_events_v2`) so anyone with the old broken seed cached locally automatically picks up the new defaults. **If you change a seed in the future, bump the key again** or users will keep their stale localStorage.
+
+### 25.10 Website request-detail page — breadcrumbs + image fallback
+
+`/request/:id` was rebuilt:
+
+- New `<section class="ul-breadcrumb">` at the top matching the about-us page pattern: `Home › Browse Requests › <title>`.
+- Hero became a real `<img>` inside `.rd-hero` (`object-fit: cover; height: 360px; 220 px on mobile`) with a chained `(error)` handler — falls back to `donation-details-img.jpg` → `donation-1.jpg` → hides.
+- Tags overlay on top of the hero image instead of crowding above the title.
+- Meta row: city / posted date / beneficiary, each with a `pi-` icon.
+- `.rd-grid` is `2fr 1fr` collapsing to `1fr` at ≤992 px; sticky aside drops to static on tablet/mobile.
+
+Use this same pattern (breadcrumb section + native `<img>` with onError chain + responsive `.rd-grid`) when adding any other public detail page.
+
+### 25.11 Footer rewrite
+
+Footer was a hardcoded mess of dead `*.html` URLs. Now standalone with `RouterLink` + `CommonModule`:
+
+- **Quick Links section** rebuilt — **removed** "Our Services". Now shows: Home · About Us · **Browse Requests** · Success Stories · Events · Blogs · FAQ · Contact Us.
+- **Recent Posts widget** is dynamic — pulls 2 most recent published blog posts from `ContentStoreService.publishedBlogs()`. Each card routes to `/blogs/:id`.
+- **Newsletter "Privacy Policy"** mention links to `/privacy`.
+- **Bottom bar** — `Terms & Conditions` → `/terms`, `Privacy Policy` → `/privacy`. Copyright year is `{{ year }}` (live `new Date().getFullYear()`) instead of the legacy vendor JS that filled `#footer-copyright-year`.
+- Logo image links back to `/home`.
+
+### 25.12 Things to NOT do (round 3 additions)
+
+- Don't put non-`<li>` children directly inside a `<ul>` (admin sidebar regression risk — see §25.1).
+- Don't drop `responsive: true; maintainAspectRatio: false` on Chart.js options. Wrap charts in a `.chart-wrap` (or equivalent fixed-height container) so they have something to fit into.
+- Don't add a new admin/portal page without `min-width: 0` on its grid items if it has a chart, table, or long-text column inside a multi-column grid — without it, those children overflow horizontally.
+- Don't change a `ContentStoreService` seed without bumping its localStorage key — existing users will keep the stale cached version.
+- Don't reintroduce `donations-img-*.png` paths anywhere — those files don't exist. Use `donation-1.jpg` … `donation-4.jpg`.
+- Don't link to `*.html` files (`donations.html`, `event-details.html`, `services.html`, etc.) anywhere — they don't exist; use Angular `routerLink` to the SPA route.

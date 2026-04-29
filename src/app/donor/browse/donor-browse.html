@@ -11,7 +11,19 @@
       <i class="pi pi-search" style="left: 12px;"></i>
       <input pInputText [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Search by title or description" style="width: 100%; padding-left: 36px;" />
     </span>
-    <p-select [options]="[{label:'All categories', value:null}].concat($any(categories().map(c=>({label:c.name, value:c.id}))))" [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)" optionLabel="label" optionValue="value" placeholder="Category" styleClass="w-full"></p-select>
+    <p-multiselect
+      [options]="categories()"
+      [ngModel]="selectedCategories()"
+      (ngModelChange)="selectedCategories.set($event)"
+      optionLabel="name"
+      optionValue="id"
+      placeholder="All categories"
+      [showHeader]="true"
+      [filter]="true"
+      [maxSelectedLabels]="2"
+      selectedItemsLabel="{0} categories"
+      styleClass="w-full"
+    ></p-multiselect>
     <p-select [options]="urgencies" [ngModel]="urgencyFilter()" (ngModelChange)="urgencyFilter.set($event)" optionLabel="label" optionValue="value" placeholder="Urgency" styleClass="w-full"></p-select>
     <p-checkbox [ngModel]="zakatOnly()" (ngModelChange)="zakatOnly.set($event)" [binary]="true" inputId="zakatOnly" label="Zakat-eligible"></p-checkbox>
   </div>

@@ -2,6 +2,15 @@ export type UserRole = 'donor' | 'beneficiary' | 'admin';
 export type AdminLevel = 'super' | 'request' | 'finance' | 'support';
 export type UserStatus = 'pending' | 'active' | 'suspended' | 'rejected';
 
+export interface SocialLinks {
+  facebook?: string;
+  twitter?: string;
+  instagram?: string;
+  linkedin?: string;
+  youtube?: string;
+  whatsapp?: string;
+}
+
 export interface User {
   id: number;
   name: string;
@@ -13,6 +22,9 @@ export interface User {
   isAnonymous: boolean;
   nationality: string | null;
   avatarUrl?: string | null;
+  address?: string;
+  city?: string;
+  social?: SocialLinks;
   createdAt: string;
 }
 

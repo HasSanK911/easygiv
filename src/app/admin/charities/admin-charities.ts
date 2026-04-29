@@ -12,6 +12,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
 import { MockDataService } from '../../core/services/mock-data.service';
 import { Charity } from '../../core/models';
+import { ImageUploadComponent } from '../../shared/components/image-upload/image-upload.component';
 
 @Component({
   selector: 'app-admin-charities',
@@ -19,6 +20,7 @@ import { Charity } from '../../core/models';
   imports: [
     CommonModule, FormsModule, ButtonModule, TableModule, TagModule,
     DialogModule, InputTextModule, TextareaModule, InputNumberModule, ToggleSwitchModule, TooltipModule,
+    ImageUploadComponent,
   ],
   template: `
     <div class="page-header">
@@ -33,6 +35,7 @@ import { Charity } from '../../core/models';
       <p-table [value]="charities()" responsiveLayout="scroll">
         <ng-template pTemplate="header">
           <tr>
+            <th style="width: 80px;">Logo</th>
             <th>Name</th>
             <th>Website</th>
             <th>Sort order</th>
@@ -42,6 +45,12 @@ import { Charity } from '../../core/models';
         </ng-template>
         <ng-template pTemplate="body" let-c>
           <tr>
+            <td>
+              <div class="logo-thumb">
+                @if (c.logoUrl) { <img [src]="c.logoUrl" alt="" (error)="onImgError($event)" /> }
+                @else { <i class="pi pi-building"></i> }
+              </div>
+            </td>
             <td>
               <strong>{{ c.name }}</strong>
               @if (c.description) { <div class="muted" style="font-size: 0.82rem;">{{ c.description }}</div> }
@@ -60,7 +69,7 @@ import { Charity } from '../../core/models';
             </td>
           </tr>
         </ng-template>
-        <ng-template pTemplate="emptymessage"><tr><td colspan="5" style="text-align:center;padding:30px;" class="muted">No charities yet.</td></tr></ng-template>
+        <ng-template pTemplate="emptymessage"><tr><td colspan="6" style="text-align:center;padding:30px;" class="muted">No charities yet.</td></tr></ng-template>
       </p-table>
     </div>
 
@@ -78,8 +87,9 @@ import { Charity } from '../../core/models';
         <input pInputText [(ngModel)]="model.websiteUrl" style="width: 100%;" placeholder="https://" />
       </div>
       <div style="margin-bottom: 14px;">
-        <label style="display:block; font-weight:600; margin-bottom: 6px;">Logo URL</label>
-        <input pInputText [(ngModel)]="model.logoUrl" style="width: 100%;" placeholder="img/charity-logo-1.png" />
+        <label style="display:block; font-weight:600; margin-bottom: 6px;">Logo</label>
+        <app-image-upload [(ngModel)]="model.logoUrl" helpText="Square logo, JPG/PNG up to 5MB. Or paste a URL below."></app-image-upload>
+        <input pInputText [(ngModel)]="model.logoUrl" style="width: 100%; margin-top: 8px;" placeholder="…or paste an image URL" />
       </div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end;">
         <div>
@@ -107,7 +117,15 @@ import { Charity } from '../../core/models';
       </ng-template>
     </p-dialog>
   `,
-  styles: [`.row-actions { display: flex; gap: 4px; }`],
+  styles: [`
+    .row-actions { display: flex; gap: 4px; }
+    .logo-thumb {
+      width: 56px; height: 40px; border-radius: 6px;
+      background: #f3f4f6; overflow: hidden;
+      display: grid; place-items: center; color: #9ca3af;
+    }
+    .logo-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+  `],
 })
 export class AdminCharities implements OnInit {
   charities = signal<Charity[]>([]);
@@ -168,5 +186,10 @@ export class AdminCharities implements OnInit {
     }
     this.showDelete = false;
     this.toDelete = null;
+  }
+
+  onImgError(e: Event) {
+    const img = e.target as HTMLImageElement;
+    img.style.display = 'none';
   }
 }

@@ -11,34 +11,43 @@ import { ADMIN_NAV, AdminNavItem, adminLabelFor } from '../shared/admin-permissi
   template: `
     <aside class="admin-sidebar" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
       <div class="brand">
-        <span class="logo-mark">E</span>
-        <span class="brand-text">Easygiv Admin</span>
+        <img src="img/easygiv_logo.png" alt="Easygiv" class="brand-logo" />
       </div>
 
-      <ul class="nav">
+      <nav class="nav">
         @for (group of grouped(); track group.section) {
-          <div class="section-label">{{ group.section }}</div>
-          @for (item of group.items; track item.route) {
-            <li>
-              <a [routerLink]="item.route" routerLinkActive="active" [title]="collapsed ? item.label : ''">
-                <i [class]="item.icon"></i>
-                <span>{{ item.label }}</span>
+          <div class="nav-group">
+            <div class="section-label">{{ group.section }}</div>
+            @for (item of group.items; track item.route) {
+              <a
+                class="nav-item"
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                [title]="collapsed ? item.label : ''"
+              >
+                <i class="nav-icon" [class]="'nav-icon ' + item.icon"></i>
+                <span class="nav-label">{{ item.label }}</span>
               </a>
-            </li>
-          }
+            }
+          </div>
         }
-      </ul>
+      </nav>
 
       <div class="sidebar-footer">
         <div class="who" [title]="collapsed ? levelLabel() : ''">
           @if (!collapsed) {
-            Logged in as
+            <span class="muted">Logged in as</span>
             <strong>{{ levelLabel() }}</strong>
           }
         </div>
-        <button type="button" class="logout-btn" (click)="auth.logout()" [title]="'Sign out'">
-          <i class="pi pi-sign-out"></i>
-          <span>Sign out</span>
+        <button
+          type="button"
+          class="nav-item logout-btn"
+          (click)="auth.logout()"
+          title="Sign out"
+        >
+          <i class="nav-icon pi pi-sign-out"></i>
+          <span class="nav-label">Sign out</span>
         </button>
       </div>
     </aside>

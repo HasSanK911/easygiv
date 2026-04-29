@@ -20,10 +20,16 @@ export const ADMIN_NAV: AdminNavItem[] = [
 
   { label: 'Blog Posts', icon: 'pi pi-pencil', route: '/admin/blogs', allowed: ['super'], section: 'Content' },
   { label: 'Success Stories', icon: 'pi pi-star', route: '/admin/success-stories', allowed: ['super'], section: 'Content' },
+  { label: 'Events', icon: 'pi pi-calendar', route: '/admin/events', allowed: ['super'], section: 'Content' },
+  { label: 'FAQ', icon: 'pi pi-question-circle', route: '/admin/faq', allowed: ['super'], section: 'Content' },
+  { label: 'Testimonials', icon: 'pi pi-comments', route: '/admin/testimonials', allowed: ['super'], section: 'Content' },
+  { label: 'Content Categories', icon: 'pi pi-tag', route: '/admin/content-categories', allowed: ['super'], section: 'Content' },
+  { label: 'Privacy & Terms', icon: 'pi pi-file', route: '/admin/policies', allowed: ['super'], section: 'Content' },
 
   { label: 'Categories', icon: 'pi pi-tags', route: '/admin/categories', allowed: ['super'], section: 'Configuration' },
   { label: 'Charity Directory', icon: 'pi pi-building', route: '/admin/charities', allowed: ['super'], section: 'Configuration' },
   { label: 'Team Members', icon: 'pi pi-id-card', route: '/admin/team', allowed: ['super'], section: 'Configuration' },
+  { label: 'My Profile', icon: 'pi pi-user', route: '/admin/profile', allowed: ['super', 'request', 'finance', 'support'], section: 'Configuration' },
   { label: 'Audit Log', icon: 'pi pi-shield', route: '/admin/audit-log', allowed: ['super'], section: 'Configuration' },
 ];
 

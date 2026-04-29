@@ -42,7 +42,7 @@ export class MockDataService {
       approvedAt: '2026-04-10T10:00:00Z',
       city: 'Lahore',
       donorsCount: 38,
-      imageUrl: 'img/donations-img-1.png',
+      imageUrl: 'img/donation-1.jpg',
       createdAt: '2026-04-09T08:30:00Z',
     },
     {
@@ -64,7 +64,7 @@ export class MockDataService {
       approvedAt: '2026-04-12T11:20:00Z',
       city: 'Karachi',
       donorsCount: 22,
-      imageUrl: 'img/donations-img-2.png',
+      imageUrl: 'img/donation-2.jpg',
       createdAt: '2026-04-11T09:00:00Z',
     },
     {
@@ -86,7 +86,7 @@ export class MockDataService {
       approvedAt: '2026-04-15T13:45:00Z',
       city: 'Islamabad',
       donorsCount: 5,
-      imageUrl: 'img/donations-img-3.png',
+      imageUrl: 'img/donation-3.jpg',
       createdAt: '2026-04-14T07:10:00Z',
     },
     {
@@ -108,7 +108,7 @@ export class MockDataService {
       approvedAt: '2026-04-18T09:30:00Z',
       city: 'Multan',
       donorsCount: 9,
-      imageUrl: 'img/donations-img-4.png',
+      imageUrl: 'img/donation-4.jpg',
       createdAt: '2026-04-17T14:00:00Z',
     },
     {
@@ -130,7 +130,7 @@ export class MockDataService {
       approvedAt: '2026-04-20T16:00:00Z',
       city: 'Lahore',
       donorsCount: 14,
-      imageUrl: 'img/donations-img-5.png',
+      imageUrl: 'img/donation-1.jpg',
       createdAt: '2026-04-19T10:25:00Z',
     },
     {
@@ -152,7 +152,7 @@ export class MockDataService {
       approvedAt: null,
       city: 'Faisalabad',
       donorsCount: 0,
-      imageUrl: 'img/donations-img-1.png',
+      imageUrl: 'img/donation-1.jpg',
       createdAt: '2026-04-25T08:00:00Z',
     },
   ];

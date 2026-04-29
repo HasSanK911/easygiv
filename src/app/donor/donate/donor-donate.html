@@ -11,9 +11,15 @@
       <i class="pi pi-check" style="font-size: 2rem;"></i>
     </div>
     <h2 style="margin: 0 0 6px;">Thank you for donating!</h2>
-    <p class="muted">A receipt has been sent to your email.</p>
+    <p class="muted">
+      @if (form.value.paymentMethod === 'other') {
+        Your donation is pending review — once Finance Admin matches the receipt with the bank/wallet credit, the funds will be released to the beneficiary and you'll receive a confirmation receipt by email.
+      } @else {
+        A receipt has been sent to your email.
+      }
+    </p>
     <div style="margin-top: 16px; display: flex; gap: 10px; justify-content: center;">
-      <a routerLink="/donor/donations"><p-button label="View donations" severity="secondary"></p-button></a>
+      <a routerLink="/donor/donations"><p-button label="View donations" severity="secondary" [outlined]="true"></p-button></a>
       <a routerLink="/donor/browse"><p-button label="Browse more" styleClass="p-button-primary"></p-button></a>
     </div>
   </div>
@@ -67,39 +73,67 @@
 
         <div style="margin-bottom: 16px;">
           <label style="font-weight: 600; display: block; margin-bottom: 8px;">Payment method</label>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
             @for (m of paymentMethods; track m.value) {
-              <label
+              <button type="button"
+                (click)="pickMethod(m.value)"
                 [style.border-color]="form.value.paymentMethod === m.value ? '#f47b29' : '#e5e7eb'"
                 [style.background]="form.value.paymentMethod === m.value ? 'rgba(244,123,41,0.06)' : '#fff'"
-                style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid; border-radius: 10px; cursor: pointer;">
-                <p-radiobutton name="payment" [value]="m.value" formControlName="paymentMethod"></p-radiobutton>
-                <i class="pi" [class]="m.icon"></i>
-                <span>{{ m.label }}</span>
-              </label>
+                style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 1px solid; border-radius: 10px; cursor: pointer; text-align: left;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                  <i class="pi" [class]="m.icon"></i>
+                  <span>{{ m.label }}</span>
+                </div>
+                <small class="muted" style="font-size: 0.75rem;">{{ m.sub }}</small>
+              </button>
             }
           </div>
         </div>
 
-        @if (isEasypaisa()) {
-          <div style="margin-bottom: 16px; padding: 14px; background: #faf5f0; border: 1px dashed rgba(244,123,41,0.4); border-radius: 10px;">
-            <label style="font-weight: 600; display: block; margin-bottom: 6px;">EasyPaisa mobile number</label>
-            <input pInputText formControlName="easypaisaNumber" class="full-width" placeholder="03001234567" inputmode="numeric" maxlength="11" />
-            <small class="muted" style="display: block; margin-top: 4px;">11 digits starting with 03 — payment confirmation will be sent to this number.</small>
+        @if (isOther()) {
+          <div style="margin-bottom: 16px; padding: 16px; background: #faf5f0; border: 1px dashed rgba(244,123,41,0.4); border-radius: 12px;">
+            <div style="font-weight: 600; margin-bottom: 10px;">Send the funds, then upload the receipt</div>
+            <p class="muted" style="font-size: 0.85rem; margin: 0 0 14px;">
+              Pay through any of these channels using the account details on the right, then enter the transaction reference and a screenshot. Finance Admin will confirm and release the funds within one business day.
+            </p>
+
+            <div style="margin-bottom: 12px;">
+              <label style="display:block; font-weight:600; margin-bottom: 6px;">Channel used</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                @for (c of otherChannels; track c.value) {
+                  <button type="button"
+                    (click)="pickOtherChannel(c.value)"
+                    [style.border-color]="form.value.otherChannel === c.value ? '#f47b29' : '#e5e7eb'"
+                    [style.background]="form.value.otherChannel === c.value ? 'rgba(244,123,41,0.06)' : '#fff'"
+                    style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid; border-radius: 999px; cursor: pointer; font-size: 0.85rem;">
+                    <i [class]="c.icon"></i> {{ c.label }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (form.value.otherChannel === 'easypaisa' || form.value.otherChannel === 'jazzcash') {
+              <div style="margin-bottom: 12px;">
+                <label style="display:block; font-weight:600; margin-bottom: 6px;">Wallet number you paid from</label>
+                <input pInputText formControlName="walletNumber" inputmode="numeric" maxlength="11" placeholder="03001234567" class="full-width" />
+              </div>
+            }
+
+            <div style="margin-bottom: 12px;">
+              <label style="display:block; font-weight:600; margin-bottom: 6px;">Transaction reference / TID</label>
+              <input pInputText formControlName="reference" placeholder="e.g. EP-2026-04-29-1234" class="full-width" />
+            </div>
+
+            <div style="margin-bottom: 4px;">
+              <label style="display:block; font-weight:600; margin-bottom: 6px;">Receipt screenshot</label>
+              <app-image-upload formControlName="proofImage" helpText="Upload a screenshot of your transfer confirmation. JPG/PNG, up to 5MB."></app-image-upload>
+            </div>
           </div>
         }
 
-        @if (isJazzcash()) {
-          <div style="margin-bottom: 16px; padding: 14px; background: #faf5f0; border: 1px dashed rgba(244,123,41,0.4); border-radius: 10px;">
-            <label style="font-weight: 600; display: block; margin-bottom: 6px;">JazzCash mobile number</label>
-            <input pInputText formControlName="jazzcashNumber" class="full-width" placeholder="03001234567" inputmode="numeric" maxlength="11" />
-            <small class="muted" style="display: block; margin-top: 4px;">11 digits starting with 03 — payment confirmation will be sent to this number.</small>
-          </div>
-        }
-
-        @if (form.touched && walletError()) {
+        @if (form.touched && proofError()) {
           <div style="margin-bottom: 14px;">
-            <p-message severity="warn" [text]="walletError()!" styleClass="full-width"></p-message>
+            <p-message severity="warn" [text]="proofError()!" styleClass="full-width"></p-message>
           </div>
         }
 
@@ -120,6 +154,31 @@
       <div class="progress-track" style="margin-top: 6px;">
         <div class="progress-fill" [style.width.%]="request()!.fundingPercentage"></div>
       </div>
+
+      @if (isOther()) {
+        <div style="margin-top: 18px; padding: 14px; border-top: 1px dashed #e5e7eb;">
+          <h4 style="margin: 0 0 8px; font-size: 0.9rem;">Easygiv receiving accounts</h4>
+          <ul style="list-style:none; padding: 0; margin: 0; font-size: 0.84rem; color: #4b5563; display: flex; flex-direction: column; gap: 8px;">
+            <li><strong>EasyPaisa:</strong> 0300-0000000 — Easygiv Welfare</li>
+            <li><strong>JazzCash:</strong> 0301-0000000 — Easygiv Welfare</li>
+            <li><strong>Bank:</strong> Meezan Bank, IBAN PK36MEZN0000001234567890</li>
+          </ul>
+        </div>
+      }
     </div>
   </div>
 }
+
+<p-dialog header="PayPal coming soon" [visible]="showPaypalSoon()" (visibleChange)="showPaypalSoon.set($event)" [modal]="true" [style]="{ width: '420px' }" [draggable]="false">
+  <p>PayPal support is on its way. While we finish the integration, please use Credit/Debit Card or the manual receipt-upload option.</p>
+  <ng-template pTemplate="footer">
+    <p-button label="Got it" styleClass="p-button-primary" (onClick)="showPaypalSoon.set(false)"></p-button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog header="Redirecting to Stripe…" [visible]="showStripeRedirect()" (visibleChange)="showStripeRedirect.set($event)" [modal]="true" [style]="{ width: '420px' }" [closable]="false" [draggable]="false">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 0;">
+    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #f47b29;"></i>
+    <p style="margin: 0; text-align: center;">Securely connecting to Stripe to complete your <strong>{{ form.value.amount | pkr }}</strong> donation…</p>
+  </div>
+</p-dialog>

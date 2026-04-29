@@ -41,13 +41,36 @@ import { PkrCurrencyPipe } from '../../shared/pipes/pkr-currency.pipe';
                   <span class="badge">{{ s.category }}</span>
                   <span>· {{ s.city }}</span>
                   <span>· {{ s.amountRaised | pkr }} raised</span>
+                  <span>· {{ s.publishedAt | date: 'longDate' }}</span>
                 </div>
                 <h1>{{ s.title }}</h1>
                 <p class="lead">{{ s.summary }}</p>
+
+                <div class="impact-card">
+                  <div><span>Beneficiary</span><strong>{{ s.beneficiaryName }}</strong></div>
+                  <div><span>City</span><strong>{{ s.city }}</strong></div>
+                  <div><span>Amount raised</span><strong>{{ s.amountRaised | pkr }}</strong></div>
+                </div>
+
                 <div class="story-content" [innerHTML]="s.contentHtml"></div>
-                <div style="margin-top: 30px;">
+
+                @if (s.galleryUrls && s.galleryUrls.length) {
+                  <h2 style="margin: 28px 0 12px;">Gallery</h2>
+                  <div class="story-gallery">
+                    @for (img of s.galleryUrls; track img) {
+                      <a [href]="img" target="_blank" rel="noopener" class="gallery-tile" [style.background-image]="'url(' + img + ')'">
+                        <i class="pi pi-eye"></i>
+                      </a>
+                    }
+                  </div>
+                }
+
+                <div class="story-cta">
                   <a routerLink="/success-stories" class="ul-btn">
                     <i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Back to all stories
+                  </a>
+                  <a routerLink="/browse" class="ul-btn ul-btn-outline">
+                    <i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Donate to a similar request
                   </a>
                 </div>
               </article>
@@ -201,6 +224,60 @@ import { PkrCurrencyPipe } from '../../shared/pipes/pkr-currency.pipe';
       border-radius: 8px;
       color: #4b5563;
       margin: 1.2em 0;
+    }
+    .story-content img { max-width: 100%; border-radius: 10px; margin: 12px 0; }
+
+    .impact-card {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 24px;
+      padding: 16px;
+      background: #faf5f0;
+      border: 1px solid #f1e4d4;
+      border-radius: 12px;
+    }
+    .impact-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: #c95913;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+    .impact-card strong { font-size: 1rem; color: #1c2331; }
+
+    .story-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .gallery-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background-size: cover;
+      background-position: center;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gallery-tile i {
+      opacity: 0;
+      background: rgba(0,0,0,0.55);
+      width: 40px; height: 40px;
+      border-radius: 999px;
+      display: grid; place-items: center;
+      transition: opacity 0.15s ease;
+    }
+    .gallery-tile:hover i { opacity: 1; }
+    .gallery-tile:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(0,0,0,0.15); }
+
+    .story-cta { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 600px) {
+      .impact-card { grid-template-columns: 1fr; }
     }
   `],
 })

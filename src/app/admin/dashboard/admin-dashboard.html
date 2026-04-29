@@ -5,77 +5,52 @@
   </div>
 </div>
 
+<!-- Top-line KPIs: 4 most important metrics. Other figures (pending
+     approvals / reviews / disbursements) live in the queues below. -->
 <div class="kpi-grid">
-  @if (canSee('super', 'finance')) {
-    <div class="kpi-card">
-      <div class="icon"><i class="pi pi-wallet"></i></div>
-      <div>
-        <div class="label">Total funds raised</div>
-        <div class="value">{{ totals().funds | pkr }}</div>
-      </div>
+  <div class="kpi-card">
+    <div class="icon"><i class="pi pi-wallet"></i></div>
+    <div>
+      <div class="label">Total funds raised</div>
+      <div class="value">{{ totals().funds | pkr }}</div>
     </div>
-    <div class="kpi-card">
-      <div class="icon success"><i class="pi pi-chart-line"></i></div>
-      <div>
-        <div class="label">Funds raised this month</div>
-        <div class="value">{{ totals().monthly | pkr }}</div>
-      </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon success"><i class="pi pi-chart-line"></i></div>
+    <div>
+      <div class="label">Funds raised this month</div>
+      <div class="value">{{ totals().monthly | pkr }}</div>
     </div>
-  }
-  @if (canSee('super', 'support')) {
-    <div class="kpi-card">
-      <div class="icon info"><i class="pi pi-users"></i></div>
-      <div>
-        <div class="label">Total donors</div>
-        <div class="value">{{ totals().donors }}</div>
-      </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon info"><i class="pi pi-users"></i></div>
+    <div>
+      <div class="label">Total donors</div>
+      <div class="value">{{ totals().donors }}</div>
     </div>
-  }
-  @if (canSee('super', 'request', 'support')) {
-    <div class="kpi-card">
-      <div class="icon warn"><i class="pi pi-id-card"></i></div>
-      <div>
-        <div class="label">Active beneficiaries</div>
-        <div class="value">{{ totals().beneficiaries }}</div>
-      </div>
+  </div>
+  <div class="kpi-card">
+    <div class="icon warn"><i class="pi pi-id-card"></i></div>
+    <div>
+      <div class="label">Active beneficiaries</div>
+      <div class="value">{{ totals().beneficiaries }}</div>
     </div>
-  }
-  @if (canSee('super', 'request')) {
-    <div class="kpi-card">
-      <div class="icon danger"><i class="pi pi-clock"></i></div>
-      <div>
-        <div class="label">Pending beneficiary approvals</div>
-        <div class="value">{{ pendingBeneficiaries().length }}</div>
-      </div>
-    </div>
-    <div class="kpi-card">
-      <div class="icon warn"><i class="pi pi-list-check"></i></div>
-      <div>
-        <div class="label">Pending request reviews</div>
-        <div class="value">{{ pendingRequests().length }}</div>
-      </div>
-    </div>
-  }
-  @if (canSee('super', 'finance')) {
-    <div class="kpi-card">
-      <div class="icon info"><i class="pi pi-send"></i></div>
-      <div>
-        <div class="label">Pending disbursements</div>
-        <div class="value">{{ pendingDisbursements().length }}</div>
-      </div>
-    </div>
-  }
+  </div>
 </div>
 
-<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 18px;">
+<div class="dashboard-charts">
   @if (canSee('super', 'finance')) {
-    <div class="eg-card">
+    <div class="eg-card chart-card">
       <h3>Monthly donation trend</h3>
-      <p-chart type="line" [data]="trendData" [options]="trendOptions" height="280"></p-chart>
+      <div class="chart-wrap">
+        <p-chart type="line" [data]="trendData" [options]="trendOptions"></p-chart>
+      </div>
     </div>
-    <div class="eg-card">
+    <div class="eg-card chart-card">
       <h3>Donations by category</h3>
-      <p-chart type="doughnut" [data]="donutData" [options]="donutOptions" height="280"></p-chart>
+      <div class="chart-wrap">
+        <p-chart type="doughnut" [data]="donutData" [options]="donutOptions"></p-chart>
+      </div>
     </div>
   }
 </div>

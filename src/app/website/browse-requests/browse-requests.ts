@@ -16,6 +16,17 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, ButtonModule, InputTextModule, SelectModule, CheckboxModule, PkrCurrencyPipe, StatusBadgeComponent],
   template: `
+    <section class="ul-breadcrumb ul-section-spacing">
+        <div class="ul-container">
+          <h2 class="ul-breadcrumb-title">Browse Requests</h2>
+          <ul class="ul-breadcrumb-nav">
+            <li><a routerLink="/home">Home</a></li>
+            <li><span class="separator"><i class="flaticon-right"></i></span></li>
+            <li><a routerLink="/browse">Browse Requests</a></li>
+           
+          </ul>
+        </div>
+      </section>
     <section style="background: #f5f7fb; padding: 60px 0;">
       <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 16px;">
         <div class="page-header">

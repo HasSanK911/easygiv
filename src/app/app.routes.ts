@@ -9,6 +9,9 @@ import { Show } from './website/blogs/show/show';
 import { BrowseRequests } from './website/browse-requests/browse-requests';
 import { RequestDetail } from './website/request-detail/request-detail';
 import { SuccessStoriesPage } from './website/success-stories/success-stories';
+import { PolicyPage } from './website/policies/policy-page';
+import { EventsPage } from './website/events/events-page';
+import { FaqPage } from './website/faq/faq-page';
 
 import { AuthLayout } from './auth/layout/auth-layout';
 import { Login } from './auth/login/login';
@@ -26,6 +29,7 @@ import { DonorDonations } from './donor/donations/donor-donations';
 import { DonorFollows } from './donor/follows/donor-follows';
 import { DonorNotifications } from './donor/notifications/donor-notifications';
 import { DonorProfile } from './donor/profile/donor-profile';
+import { ChangePassword } from './donor/change-password/change-password';
 
 import { BeneficiaryLayout } from './beneficiary/layout/beneficiary-layout';
 import { BeneficiaryDashboard } from './beneficiary/dashboard/beneficiary-dashboard';
@@ -46,6 +50,12 @@ import { AdminCharities } from './admin/charities/admin-charities';
 import { AdminTeam } from './admin/team/admin-team';
 import { AdminBlogs } from './admin/blogs/admin-blogs';
 import { AdminSuccessStories } from './admin/success-stories/admin-success-stories';
+import { AdminEvents } from './admin/events/admin-events';
+import { AdminFaq } from './admin/faq/admin-faq';
+import { AdminTestimonials } from './admin/testimonials/admin-testimonials';
+import { AdminContentCategories } from './admin/blog-categories/admin-content-categories';
+import { AdminPolicies } from './admin/policies/admin-policies';
+import { AdminProfile } from './admin/profile/admin-profile';
 import { AuditLogPage } from './admin/audit-log/audit-log';
 
 import { adminLevelGuard, authGuard, roleGuard } from './core/guards/auth.guard';
@@ -67,6 +77,11 @@ export const routes: Routes = [
       { path: 'request/:id', component: RequestDetail },
       { path: 'success-stories', component: SuccessStoriesPage },
       { path: 'success-stories/:slug', component: SuccessStoriesPage },
+      { path: 'events', component: EventsPage },
+      { path: 'events/:slug', component: EventsPage },
+      { path: 'faq', component: FaqPage },
+      { path: 'privacy', component: PolicyPage, data: { key: 'privacy' } },
+      { path: 'terms', component: PolicyPage, data: { key: 'terms' } },
     ],
   },
 
@@ -100,6 +115,7 @@ export const routes: Routes = [
       { path: 'follows', component: DonorFollows },
       { path: 'notifications', component: DonorNotifications },
       { path: 'profile', component: DonorProfile },
+      { path: 'change-password', component: ChangePassword },
     ],
   },
 
@@ -136,6 +152,12 @@ export const routes: Routes = [
       { path: 'team', component: AdminTeam, canActivate: [adminLevelGuard(['super'])] },
       { path: 'blogs', component: AdminBlogs, canActivate: [adminLevelGuard(['super'])] },
       { path: 'success-stories', component: AdminSuccessStories, canActivate: [adminLevelGuard(['super'])] },
+      { path: 'events', component: AdminEvents, canActivate: [adminLevelGuard(['super'])] },
+      { path: 'faq', component: AdminFaq, canActivate: [adminLevelGuard(['super'])] },
+      { path: 'testimonials', component: AdminTestimonials, canActivate: [adminLevelGuard(['super'])] },
+      { path: 'content-categories', component: AdminContentCategories, canActivate: [adminLevelGuard(['super'])] },
+      { path: 'policies', component: AdminPolicies, canActivate: [adminLevelGuard(['super'])] },
+      { path: 'profile', component: AdminProfile },
       { path: 'audit-log', component: AuditLogPage, canActivate: [adminLevelGuard(['super'])] },
     ],
   },

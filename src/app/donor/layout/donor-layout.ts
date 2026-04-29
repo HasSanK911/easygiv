@@ -11,7 +11,7 @@ import { AuthService } from '../../core/services/auth.service';
     <div class="portal-wrap">
       <aside class="side-nav">
         <div class="portal-brand">
-          <span class="logo-mark">E</span>
+          <img src="img/easygiv_logo.png" alt="Easygiv" class="brand-logo" />
           <span class="brand-text">Easygiv</span>
         </div>
         <div class="portal-nav-links">
@@ -21,6 +21,7 @@ import { AuthService } from '../../core/services/auth.service';
           <a routerLink="/donor/follows" routerLinkActive="active"><i class="pi pi-bookmark"></i><span>Followed Categories</span></a>
           <a routerLink="/donor/notifications" routerLinkActive="active"><i class="pi pi-bell"></i><span>Notifications</span></a>
           <a routerLink="/donor/profile" routerLinkActive="active"><i class="pi pi-user"></i><span>Profile &amp; Settings</span></a>
+          <a routerLink="/donor/change-password" routerLinkActive="active"><i class="pi pi-key"></i><span>Change Password</span></a>
         </div>
         <div class="portal-nav-footer">
           <div class="who">

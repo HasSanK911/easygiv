@@ -11,7 +11,7 @@
                             <h1 class="ul-banner-title">For The People & Cause You Care About</h1>
                             <p class="ul-banner-descr">It is a long established fact that a reader will be distracted lorem the readable content of a page when looking at layout the point lorem established fact that It is a long established</p>
                             <div class="ul-banner-btns">
-                                <a href="donations.html" class="ul-btn"><i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Make Donation</a>
+                                <a routerLink="/browse" class="ul-btn"><i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Make Donation</a>
 
                                 <div class="ul-banner-stat">
                                     <div class="imgs">
@@ -143,213 +143,44 @@
         <div class="ul-container wow animate__fadeInUp">
             <div class="ul-donations-slider swiper overflow-visible">
                 <div class="swiper-wrapper">
-                    <!-- single item -->
-                    <div class="swiper-slide">
-                        <div class="ul-donation">
-                            <div class="ul-donation-img">
-                                <img src="img/donation-1.jpg" alt="donation Image">
-                                <span class="tag">Foods</span>
-                            </div>
-                            <div class="ul-donation-txt">
-                                <div class="ul-donation-progress">
-                                    <div class="donation-progress-container ul-progress-container">
-                                        <div class="donation-progressbar ul-progressbar" data-ul-progress-value="55">
-                                            <div class="donation-progress-label ul-progress-label"></div>
+                    @for (d of donations(); track d.id) {
+                        <div class="swiper-slide">
+                            <div class="ul-donation">
+                                <div class="ul-donation-img">
+                                    <img
+                                      [src]="d.imageUrl || 'img/donation-1.jpg'"
+                                      alt="donation Image"
+                                      (error)="onCardImgError($event)"
+                                    />
+                                    <span class="tag">{{ d.category?.name || 'General' }}</span>
+                                </div>
+                                <div class="ul-donation-txt">
+                                    <div class="ul-donation-progress">
+                                        <div class="donation-progress-container ul-progress-container">
+                                            <div class="donation-progressbar ul-progressbar" [attr.data-ul-progress-value]="d.fundingPercentage">
+                                                <div class="donation-progress-label ul-progress-label"></div>
+                                            </div>
+                                        </div>
+                                        <div class="ul-donation-progress-labels">
+                                            <span class="ul-donation-progress-label">Raised : {{ d.amountFunded | pkr }}</span>
+                                            <span class="ul-donation-progress-label">Goal : {{ d.amountRequested | pkr }}</span>
                                         </div>
                                     </div>
-                                    <div class="ul-donation-progress-labels">
-                                        <span class="ul-donation-progress-label">Raised : $25,000</span>
-                                        <span class="ul-donation-progress-label">Goal : $30,000</span>
-                                    </div>
+                                    <a [routerLink]="['/request', d.id]" class="ul-donation-title">{{ d.title }}</a>
+                                    <p class="ul-donation-descr">{{ d.description }}</p>
+                                    <a [routerLink]="['/request', d.id]" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
                                 </div>
-                                <a href="donation-details.html" class="ul-donation-title">Lifes kills for Children in South African peoples</a>
-                                <p class="ul-donation-descr">We work together to make a lasting difference, helping people. With kindness and hard work</p>
-                                <a href="donation-details.html" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- single item -->
-                    <div class="swiper-slide">
-                        <div class="ul-donation">
-                            <div class="ul-donation-img">
-                                <img src="img/donation-2.jpg" alt="donation Image">
-                                <span class="tag">Foods</span>
-                            </div>
-                            <div class="ul-donation-txt">
-                                <div class="ul-donation-progress">
-                                    <div class="donation-progress-container ul-progress-container">
-                                        <div class="donation-progressbar ul-progressbar" data-ul-progress-value="95">
-                                            <div class="donation-progress-label ul-progress-label"></div>
-                                        </div>
-                                    </div>
-                                    <div class="ul-donation-progress-labels">
-                                        <span class="ul-donation-progress-label">Raised : $25,000</span>
-                                        <span class="ul-donation-progress-label">Goal : $30,000</span>
-                                    </div>
+                    } @empty {
+                        <div class="swiper-slide">
+                            <div class="ul-donation">
+                                <div class="ul-donation-txt">
+                                    <p>No active donation requests right now. Check back soon.</p>
                                 </div>
-                                <a href="donation-details.html" class="ul-donation-title">Lifes kills for Children in South African peoples</a>
-                                <p class="ul-donation-descr">We work together to make a lasting difference, helping people. With kindness and hard work</p>
-                                <a href="donation-details.html" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- single item -->
-                    <div class="swiper-slide">
-                        <div class="ul-donation">
-                            <div class="ul-donation-img">
-                                <img src="img/donation-3.jpg" alt="donation Image">
-                                <span class="tag">Foods</span>
-                            </div>
-                            <div class="ul-donation-txt">
-                                <div class="ul-donation-progress">
-                                    <div class="donation-progress-container ul-progress-container">
-                                        <div class="donation-progressbar ul-progressbar" data-ul-progress-value="50">
-                                            <div class="donation-progress-label ul-progress-label"></div>
-                                        </div>
-                                    </div>
-                                    <div class="ul-donation-progress-labels">
-                                        <span class="ul-donation-progress-label">Raised : $25,000</span>
-                                        <span class="ul-donation-progress-label">Goal : $30,000</span>
-                                    </div>
-                                </div>
-                                <a href="donation-details.html" class="ul-donation-title">Lifes kills for Children in South African peoples</a>
-                                <p class="ul-donation-descr">We work together to make a lasting difference, helping people. With kindness and hard work</p>
-                                <a href="donation-details.html" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- single item -->
-                    <div class="swiper-slide">
-                        <div class="ul-donation">
-                            <div class="ul-donation-img">
-                                <img src="img/donation-4.jpg" alt="donation Image">
-                                <span class="tag">Foods</span>
-                            </div>
-                            <div class="ul-donation-txt">
-                                <div class="ul-donation-progress">
-                                    <div class="donation-progress-container ul-progress-container">
-                                        <div class="donation-progressbar ul-progressbar" data-ul-progress-value="64">
-                                            <div class="donation-progress-label ul-progress-label"></div>
-                                        </div>
-                                    </div>
-                                    <div class="ul-donation-progress-labels">
-                                        <span class="ul-donation-progress-label">Raised : $25,000</span>
-                                        <span class="ul-donation-progress-label">Goal : $30,000</span>
-                                    </div>
-                                </div>
-                                <a href="donation-details.html" class="ul-donation-title">Lifes kills for Children in South African peoples</a>
-                                <p class="ul-donation-descr">We work together to make a lasting difference, helping people. With kindness and hard work</p>
-                                <a href="donation-details.html" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- single item -->
-                    <div class="swiper-slide">
-                        <div class="ul-donation">
-                            <div class="ul-donation-img">
-                                <img src="img/donation-1.jpg" alt="donation Image">
-                                <span class="tag">Foods</span>
-                            </div>
-                            <div class="ul-donation-txt">
-                                <div class="ul-donation-progress">
-                                    <div class="donation-progress-container ul-progress-container">
-                                        <div class="donation-progressbar ul-progressbar" data-ul-progress-value="80">
-                                            <div class="donation-progress-label ul-progress-label"></div>
-                                        </div>
-                                    </div>
-                                    <div class="ul-donation-progress-labels">
-                                        <span class="ul-donation-progress-label">Raised : $25,000</span>
-                                        <span class="ul-donation-progress-label">Goal : $30,000</span>
-                                    </div>
-                                </div>
-                                <a href="donation-details.html" class="ul-donation-title">Lifes kills for Children in South African peoples</a>
-                                <p class="ul-donation-descr">We work together to make a lasting difference, helping people. With kindness and hard work</p>
-                                <a href="donation-details.html" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- single item -->
-                    <div class="swiper-slide">
-                        <div class="ul-donation">
-                            <div class="ul-donation-img">
-                                <img src="img/donation-2.jpg" alt="donation Image">
-                                <span class="tag">Foods</span>
-                            </div>
-                            <div class="ul-donation-txt">
-                                <div class="ul-donation-progress">
-                                    <div class="donation-progress-container ul-progress-container">
-                                        <div class="donation-progressbar ul-progressbar" data-ul-progress-value="95">
-                                            <div class="donation-progress-label ul-progress-label"></div>
-                                        </div>
-                                    </div>
-                                    <div class="ul-donation-progress-labels">
-                                        <span class="ul-donation-progress-label">Raised : $25,000</span>
-                                        <span class="ul-donation-progress-label">Goal : $30,000</span>
-                                    </div>
-                                </div>
-                                <a href="donation-details.html" class="ul-donation-title">Lifes kills for Children in South African peoples</a>
-                                <p class="ul-donation-descr">We work together to make a lasting difference, helping people. With kindness and hard work</p>
-                                <a href="donation-details.html" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- single item -->
-                    <div class="swiper-slide">
-                        <div class="ul-donation">
-                            <div class="ul-donation-img">
-                                <img src="img/donation-3.jpg" alt="donation Image">
-                                <span class="tag">Foods</span>
-                            </div>
-                            <div class="ul-donation-txt">
-                                <div class="ul-donation-progress">
-                                    <div class="donation-progress-container ul-progress-container">
-                                        <div class="donation-progressbar ul-progressbar" data-ul-progress-value="50">
-                                            <div class="donation-progress-label ul-progress-label"></div>
-                                        </div>
-                                    </div>
-                                    <div class="ul-donation-progress-labels">
-                                        <span class="ul-donation-progress-label">Raised : $25,000</span>
-                                        <span class="ul-donation-progress-label">Goal : $30,000</span>
-                                    </div>
-                                </div>
-                                <a href="donation-details.html" class="ul-donation-title">Lifes kills for Children in South African peoples</a>
-                                <p class="ul-donation-descr">We work together to make a lasting difference, helping people. With kindness and hard work</p>
-                                <a href="donation-details.html" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- single item -->
-                    <div class="swiper-slide">
-                        <div class="ul-donation">
-                            <div class="ul-donation-img">
-                                <img src="img/donation-4.jpg" alt="donation Image">
-                                <span class="tag">Foods</span>
-                            </div>
-                            <div class="ul-donation-txt">
-                                <div class="ul-donation-progress">
-                                    <div class="donation-progress-container ul-progress-container">
-                                        <div class="donation-progressbar ul-progressbar" data-ul-progress-value="64">
-                                            <div class="donation-progress-label ul-progress-label"></div>
-                                        </div>
-                                    </div>
-                                    <div class="ul-donation-progress-labels">
-                                        <span class="ul-donation-progress-label">Raised : $25,000</span>
-                                        <span class="ul-donation-progress-label">Goal : $30,000</span>
-                                    </div>
-                                </div>
-                                <a href="donation-details.html" class="ul-donation-title">Lifes kills for Children in South African peoples</a>
-                                <p class="ul-donation-descr">We work together to make a lasting difference, helping people. With kindness and hard work</p>
-                                <a href="donation-details.html" class="ul-donation-btn">Donate now <i class="flaticon-up-right-arrow"></i></a>
-                            </div>
-                        </div>
-                    </div>
+                    }
                 </div>
 
                 <div class="ul-dontations-slider-pagination d-none"></div>
@@ -487,87 +318,47 @@
                     <span class="ul-section-sub-title">Upcoming Events</span>
                     <h2 class="ul-section-title text-white">Charitics Information Of Event Schedule</h2>
                 </div>
-                <a href="events.html" class="ul-btn"><i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Explore More</a>
+                <a routerLink="/events" class="ul-btn"><i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Explore More</a>
             </div>
 
             <!-- events -->
             <div class="ul-events-wrapper">
                 <div class="row ul-bs-row row-cols-lg-2 row-cols-1">
-                    <!-- single event -->
-                    <div class="col wow animate__fadeInUp">
-                        <div class="ul-event">
-                            <div class="ul-event-img">
-                                <img src="img/event-img.jpg" alt="Event Image">
-                                <span class="date">29 <span>July</span></span>
-                            </div>
-                            <div class="ul-event-txt">
-                                <h3 class="ul-event-title"><a href="event-details.html">Manager Disapproved of the Most Recent Work.</a></h3>
-                                <p class="ul-event-descr">Dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernaturaut</p>
-                                <div class="ul-event-info">
-                                    <span class="ul-event-info-title">Venue</span>
-                                    <p class="ul-event-info-descr">350 5th AveNew York, NY 118 United States</p>
+                    @for (e of events(); track e.id) {
+                        <div class="col wow animate__fadeInUp">
+                            <div class="ul-event">
+                                <div class="ul-event-img">
+                                    <img
+                                      [src]="e.coverImageUrl || 'img/event-img.jpg'"
+                                      alt="Event Image"
+                                      (error)="onCardImgError($event)"
+                                    />
+                                    <span class="date">{{ dayOf(e.startsAt) }} <span>{{ monthOf(e.startsAt) }}</span></span>
                                 </div>
-                                <a href="event-details.html" class="ul-btn"><i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Event Details</a>
+                                <div class="ul-event-txt">
+                                    <h3 class="ul-event-title">
+                                        <a [routerLink]="['/events', e.slug]">{{ e.title }}</a>
+                                    </h3>
+                                    <p class="ul-event-descr">{{ e.description }}</p>
+                                    <div class="ul-event-info">
+                                        <span class="ul-event-info-title">Venue</span>
+                                        <p class="ul-event-info-descr">{{ e.venue }}{{ e.city ? ', ' + e.city : '' }}</p>
+                                    </div>
+                                    <a [routerLink]="['/events', e.slug]" class="ul-btn">
+                                        <i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Event Details
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- single event -->
-                    <div class="col wow animate__fadeInUp">
-                        <div class="ul-event">
-                            <div class="ul-event-img">
-                                <img src="img/blog-b-1.jpg" alt="Event Image">
-                                <span class="date">29 <span>July</span></span>
-                            </div>
-                            <div class="ul-event-txt">
-                                <h3 class="ul-event-title"><a href="event-details.html">Manager Disapproved of the Most Recent Work.</a></h3>
-                                <p class="ul-event-descr">Dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernaturaut</p>
-                                <div class="ul-event-info">
-                                    <span class="ul-event-info-title">Venue</span>
-                                    <p class="ul-event-info-descr">350 5th AveNew York, NY 118 United States</p>
+                    } @empty {
+                        <div class="col">
+                            <div class="ul-event">
+                                <div class="ul-event-txt">
+                                    <p class="ul-event-descr">No upcoming events right now.</p>
                                 </div>
-                                <a href="event-details.html" class="ul-btn"><i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Event Details</a>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- single event -->
-                    <div class="col wow animate__fadeInUp">
-                        <div class="ul-event">
-                            <div class="ul-event-img">
-                                <img src="img/blog-2.jpg" alt="Event Image">
-                                <span class="date">29 <span>July</span></span>
-                            </div>
-                            <div class="ul-event-txt">
-                                <h3 class="ul-event-title"><a href="event-details.html">Manager Disapproved of the Most Recent Work.</a></h3>
-                                <p class="ul-event-descr">Dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernaturaut</p>
-                                <div class="ul-event-info">
-                                    <span class="ul-event-info-title">Venue</span>
-                                    <p class="ul-event-info-descr">350 5th AveNew York, NY 118 United States</p>
-                                </div>
-                                <a href="event-details.html" class="ul-btn"><i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Event Details</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- single event -->
-                    <div class="col wow animate__fadeInUp">
-                        <div class="ul-event">
-                            <div class="ul-event-img">
-                                <img src="img/blog-b-3.jpg" alt="Event Image">
-                                <span class="date">29 <span>July</span></span>
-                            </div>
-                            <div class="ul-event-txt">
-                                <h3 class="ul-event-title"><a href="event-details.html">Manager Disapproved of the Most Recent Work.</a></h3>
-                                <p class="ul-event-descr">Dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernaturaut</p>
-                                <div class="ul-event-info">
-                                    <span class="ul-event-info-title">Venue</span>
-                                    <p class="ul-event-info-descr">350 5th AveNew York, NY 118 United States</p>
-                                </div>
-                                <a href="event-details.html" class="ul-btn"><i class="flaticon-fast-forward-double-right-arrows-symbol"></i> Event Details</a>
-                            </div>
-                        </div>
-                    </div>
+                    }
                 </div>
             </div>
 

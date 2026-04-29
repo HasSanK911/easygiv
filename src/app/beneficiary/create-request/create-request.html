@@ -138,19 +138,45 @@
             <div style="font-weight: 600;">Mark as Zakat-eligible</div>
             <div class="muted" style="font-size: 0.82rem;">Subject to Ulma confirmation by admin.</div>
           </div>
-          <p-checkbox formControlName="isZakatEligible" [binary]="true"></p-checkbox>
+          <p-toggleswitch formControlName="isZakatEligible"></p-toggleswitch>
         </div>
       </form>
     }
 
     @if (step() === 3) {
       <div>
-        <p class="muted" style="margin-bottom: 14px;">Upload supporting documents (medical reports, fee challans, etc.). Max 5 files, 5MB each.</p>
-        <p-fileupload mode="advanced" [multiple]="true" accept=".pdf,image/*" [maxFileSize]="5242880" [auto]="true" [customUpload]="true" (onSelect)="onDocs($event)" chooseLabel="Choose files"></p-fileupload>
-        @if (documents.length) {
-          <ul style="margin-top: 12px; padding-left: 20px;">
-            @for (d of documents; track d.name) { <li>{{ d.name }} ({{ (d.size/1024).toFixed(0) }} KB)</li> }
-          </ul>
+        <p class="muted" style="margin-bottom: 14px;">Upload supporting documents (medical reports, fee challans, etc.). Max 5 files, 5MB each. PDF or image.</p>
+        <p-fileupload
+          mode="advanced"
+          [multiple]="true"
+          accept=".pdf,image/*"
+          [maxFileSize]="5242880"
+          [auto]="true"
+          [customUpload]="true"
+          [showUploadButton]="false"
+          (onSelect)="onDocs($event)"
+          chooseLabel="Choose files"
+          chooseIcon="pi pi-upload"
+        ></p-fileupload>
+        @if (docPreviews().length) {
+          <div class="doc-grid">
+            @for (d of docPreviews(); track d.name) {
+              <div class="doc-tile">
+                @if (d.preview) {
+                  <img [src]="d.preview" alt="" />
+                } @else {
+                  <div class="doc-pdf"><i class="pi pi-file-pdf"></i></div>
+                }
+                <div class="doc-meta">
+                  <strong>{{ d.name }}</strong>
+                  <span class="muted">{{ d.sizeKb }} KB</span>
+                </div>
+                <button type="button" class="doc-remove" (click)="removeDoc(d.name)" title="Remove">
+                  <i class="pi pi-times"></i>
+                </button>
+              </div>
+            }
+          </div>
         }
       </div>
     }

@@ -12,6 +12,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
 import { MockDataService } from '../../core/services/mock-data.service';
 import { TeamMember } from '../../core/models';
+import { ImageUploadComponent } from '../../shared/components/image-upload/image-upload.component';
 
 @Component({
   selector: 'app-admin-team',
@@ -19,6 +20,7 @@ import { TeamMember } from '../../core/models';
   imports: [
     CommonModule, FormsModule, ButtonModule, TableModule, TagModule,
     DialogModule, InputTextModule, TextareaModule, InputNumberModule, ToggleSwitchModule, TooltipModule,
+    ImageUploadComponent,
   ],
   template: `
     <div class="page-header">
@@ -83,8 +85,9 @@ import { TeamMember } from '../../core/models';
           <textarea pTextarea [(ngModel)]="model.bio" rows="3" style="width: 100%;"></textarea>
         </div>
         <div style="grid-column: 1 / -1;">
-          <label style="display:block; font-weight:600; margin-bottom: 6px;">Photo URL</label>
-          <input pInputText [(ngModel)]="model.photoUrl" style="width: 100%;" placeholder="img/team-1.png" />
+          <label style="display:block; font-weight:600; margin-bottom: 6px;">Photo</label>
+          <app-image-upload [(ngModel)]="model.photoUrl" helpText="Square portrait, JPG/PNG up to 5MB. Or paste a URL below."></app-image-upload>
+          <input pInputText [(ngModel)]="model.photoUrl" style="width: 100%; margin-top: 8px;" placeholder="…or paste an image URL (img/team-1.png)" />
         </div>
         <div>
           <label style="display:block; font-weight:600; margin-bottom: 6px;">Sort order</label>

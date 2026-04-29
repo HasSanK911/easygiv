@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { CheckboxModule } from 'primeng/checkbox';
 import { MockDataService } from '../../core/services/mock-data.service';
 import { Category, DonationRequest } from '../../core/models';
@@ -14,14 +15,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 @Component({
   selector: 'app-donor-browse',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonModule, InputTextModule, SelectModule, CheckboxModule, PkrCurrencyPipe, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, ButtonModule, InputTextModule, SelectModule, MultiSelectModule, CheckboxModule, PkrCurrencyPipe, StatusBadgeComponent],
   templateUrl: './donor-browse.html',
 })
 export class DonorBrowse implements OnInit {
   requests = signal<DonationRequest[]>([]);
   categories = signal<Category[]>([]);
   search = signal('');
-  selectedCategory = signal<number | null>(null);
+  selectedCategories = signal<number[]>([]);
   urgencyFilter = signal<string | null>(null);
   zakatOnly = signal(false);
 
@@ -35,7 +36,7 @@ export class DonorBrowse implements OnInit {
     const term = this.search().toLowerCase();
     return this.requests().filter(r => {
       if (term && !r.title.toLowerCase().includes(term) && !r.description.toLowerCase().includes(term)) return false;
-      if (this.selectedCategory() && r.categoryId !== this.selectedCategory()) return false;
+      if (this.selectedCategories().length && !this.selectedCategories().includes(r.categoryId)) return false;
       if (this.urgencyFilter() && r.urgency !== this.urgencyFilter()) return false;
       if (this.zakatOnly() && !r.isZakatEligible) return false;
       return r.status === 'active' || r.status === 'partially_funded' || r.status === 'fully_funded';

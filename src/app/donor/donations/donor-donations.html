@@ -5,16 +5,28 @@
   </div>
 </div>
 
+<app-list-toolbar
+  [search]="search"
+  searchPlaceholder="Search request or message..."
+  [filters]="filters"
+  (searchChange)="search = $event"
+  (filterChange)="onFilter($event)"
+  (exportPdf)="exportPdf()"
+  (exportExcel)="exportExcel()"
+  (exportCsv)="exportCsv()"
+  (print)="printAll()"
+></app-list-toolbar>
+
 <div class="eg-card">
   <p-tabs value="all">
     <p-tablist>
-      <p-tab value="all">All ({{ all().length }})</p-tab>
+      <p-tab value="all">All ({{ filtered().length }})</p-tab>
       <p-tab value="one-time">One-time ({{ oneTime().length }})</p-tab>
       <p-tab value="recurring">Recurring ({{ recurring().length }})</p-tab>
     </p-tablist>
     <p-tabpanels>
       <p-tabpanel value="all">
-        <ng-container *ngTemplateOutlet="donationTable; context: { $implicit: all() }"></ng-container>
+        <ng-container *ngTemplateOutlet="donationTable; context: { $implicit: filtered() }"></ng-container>
       </p-tabpanel>
       <p-tabpanel value="one-time">
         <ng-container *ngTemplateOutlet="donationTable; context: { $implicit: oneTime() }"></ng-container>
@@ -36,7 +48,7 @@
         <th>Method</th>
         <th>Type</th>
         <th>Status</th>
-        <th></th>
+        <th style="width: 130px;">Actions</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-d>
@@ -51,16 +63,17 @@
         </td>
         <td><app-status-badge [status]="d.status"></app-status-badge></td>
         <td>
-          @if (d.isRecurring) {
-            <p-button label="Cancel" severity="danger" [text]="true" size="small"></p-button>
-          } @else {
-            <p-button label="Receipt" icon="pi pi-download" severity="secondary" [text]="true" size="small"></p-button>
-          }
+          <div class="row-actions">
+            <p-button icon="pi pi-download" severity="secondary" [text]="true" size="small" pTooltip="Download receipt" (onClick)="downloadReceipt(d)"></p-button>
+            @if (d.isRecurring) {
+              <p-button icon="pi pi-times" severity="danger" [text]="true" size="small" pTooltip="Cancel subscription"></p-button>
+            }
+          </div>
         </td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">
-      <tr><td colspan="7" style="text-align: center; padding: 30px;" class="muted">No donations to show.</td></tr>
+      <tr><td colspan="7"><div class="eg-empty"><i class="pi pi-inbox"></i>No donations match the current filters.</div></td></tr>
     </ng-template>
   </p-table>
 </ng-template>

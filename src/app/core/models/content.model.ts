@@ -24,6 +24,8 @@ export interface SuccessStory {
   summary: string;
   contentHtml: string;
   coverImageUrl: string | null;
+  /** Optional gallery: extra images shown after the cover on the public detail page. */
+  galleryUrls?: string[];
   isPublished: boolean;
   publishedAt: string | null;
   createdAt: string;

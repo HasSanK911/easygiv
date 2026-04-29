@@ -46,7 +46,11 @@ export class AdminDashboard implements OnInit {
         borderWidth: 0,
       }],
     };
-    this.donutOptions = { plugins: { legend: { position: 'bottom' } } };
+    this.donutOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } },
+    };
 
     this.trendData = {
       labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
@@ -61,6 +65,7 @@ export class AdminDashboard implements OnInit {
     };
     this.trendOptions = {
       responsive: true,
+      maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: { y: { ticks: { callback: (v: number) => 'PKR ' + (v / 1000) + 'k' } } },
     };
